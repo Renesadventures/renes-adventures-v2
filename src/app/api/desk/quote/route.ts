@@ -68,11 +68,14 @@ export async function POST(req: NextRequest) {
   const by = clean(body.by, 40) || "Rene's team";
 
   const t = TOURS[tour];
+  // Optional Beach BBQ on any trip that doesn't already include it.
+  const addBbq = !t.bbq && (body.bbq === true || body.bbq === 'on' || body.bbq === '1' || body.bbq === 1);
   const lines: PricedLine[] = [{ name: t.item, quantity: 1, amount: CATALOG[t.item].amount, boat: true }];
   const extra = Math.max(0, guests - INCLUDED_GUESTS);
+  if (addBbq) lines.push({ name: 'Beach BBQ Add-on (up to 4 guests)', quantity: 1, amount: CATALOG['Beach BBQ Add-on (up to 4 guests)'].amount, boat: false });
   if (extra) {
     lines.push({ name: 'Additional Guest', quantity: extra, amount: CATALOG['Additional Guest'].amount, boat: CATALOG['Additional Guest'].boat });
-    if (t.bbq) {
+    if (t.bbq || addBbq) {
       lines.push({ name: 'Beach BBQ – Extra Guest', quantity: extra, amount: CATALOG['Beach BBQ – Extra Guest'].amount, boat: false });
     }
   }
@@ -140,7 +143,7 @@ export async function POST(req: NextRequest) {
     ok: true,
     url: session.url,
     expiresAt: session.expires_at,
-    tourLabel: t.label,
+    tourLabel: addBbq ? `${t.label} + Beach BBQ` : t.label,
     guests,
     snorkel,
     breakdown,

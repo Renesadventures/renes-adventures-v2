@@ -29,6 +29,8 @@ export const CATALOG: Record<string, CatalogItem> = {
   "Private Sunset Cruise": { amount: 40000, boat: true },
   'Additional Guest': { amount: 7500, boat: true },
   'Beach BBQ – Extra Guest': { amount: 2500, boat: false },
+  // Same add-on as the website's Beach BBQ bundle: $75 covers 4 guests, $25 each extra. Food, so no fuel.
+  'Beach BBQ Add-on (up to 4 guests)': { amount: 7500, boat: false },
   'Snorkel Gear Rental': { amount: 1500, boat: false },
   'T-Shirt – Adult (S/M/L/XL)': { amount: 2500, boat: false },
   'T-Shirt – XXL / XXXL': { amount: 3000, boat: false },
