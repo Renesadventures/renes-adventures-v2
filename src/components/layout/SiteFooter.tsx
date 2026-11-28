@@ -98,7 +98,7 @@ export default function SiteFooter() {
               </li>
               <li className="flex items-baseline justify-between gap-4">
                 <span className="text-white/80">Sunset Cruise</span>
-                <span className="text-white/60 whitespace-nowrap">$350</span>
+                <span className="text-white/60 whitespace-nowrap">$400</span>
               </li>
               <li className="flex items-baseline justify-between gap-4">
                 <span className="text-white/80">Blue Hole Adventure</span>

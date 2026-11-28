@@ -317,10 +317,10 @@ export default function CustomCharterPage() {
   const extraGuests = useMemo(() => Math.max(0, guestCount - includedGuests) * 75, [guestCount, includedGuests]);
   const addOnsTotal = useMemo(() => ADDONS.reduce((s, a) => s + a.price * addOnQty[a.id], 0), [addOnQty]);
   const subtotal = useMemo(() => basePrice + extraGuests + addOnsTotal, [addOnsTotal, basePrice, extraGuests]);
-  // Chris: 10% fuel on the boat (base charter) BEFORE tax; then 12.5% tax; then 6% card fee.
+  // Chris (price sheet 27 Nov 2026): 10% fuel on the boat (base charter + extra guests) BEFORE tax; then 12.5% tax; then 6% card fee.
   // Must match src/lib/checkout-catalog.ts, which is what Stripe actually charges.
   const cents = (n: number) => Math.round(n * 100) / 100;
-  const fuel = useMemo(() => cents(basePrice * 0.1), [basePrice]);
+  const fuel = useMemo(() => cents((basePrice + extraGuests) * 0.1), [basePrice, extraGuests]);
   const tax = useMemo(() => cents((subtotal + fuel) * 0.125), [subtotal, fuel]);
   const subtotalAfterTax = useMemo(() => subtotal + fuel + tax, [subtotal, fuel, tax]);
   const serviceFee = useMemo(() => cents(subtotalAfterTax * 0.06), [subtotalAfterTax]);

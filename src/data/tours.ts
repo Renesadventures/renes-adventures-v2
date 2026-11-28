@@ -153,7 +153,7 @@ export const tours: Tour[] = [
     title: "Sunset Cruise",
     slug: "sunset-cruise",
     description: "Belize's famous sunsets from the best seat in the house — the water. Champagne optional. Agenda not required.",
-    price: 350,
+    price: 400,
     fullDayPrice: null,
     duration: '2.5 Hours',
     fullDayDuration: null,

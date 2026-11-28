@@ -353,7 +353,7 @@ export const blogPosts: BlogPost[] = [
           "Reef Fishing — $400 half day (4 hours), $600 full day (8 hours)",
           "Secret Beach — $400 half day (4 hours), $600 full day (8 hours)",
           "Custom Charter (Rene's Custom Adventures) — $400 half day (4 hours), $675 full day (8 hours)",
-          "Sunset Cruise — $350 for a 2.5-hour cruise",
+          "Sunset Cruise — $400 for a 2.5-hour cruise",
           "Great Blue Hole — by inquiry only; distance and weather windows mean this one is quoted per trip, not posted as a flat rate",
         ],
       },

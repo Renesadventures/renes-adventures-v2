@@ -21,11 +21,19 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const INCLUDED_GUESTS = 4;
+// Price sheet 27 Nov 2026. bbq: extra guests also pay "Beach BBQ – Extra Guest".
 const TOURS = {
-  half: { item: "Rene's Custom Adventure – Half Day", label: 'Half Day private charter' },
-  full: { item: "Rene's Custom Adventure – Full Day (BBQ Included)", label: 'Full Day private charter with beach BBQ' },
-  deepsea: { item: 'Full Day Deep Sea Custom Charter with Beach BBQ', label: 'Full Day Deep Sea custom charter with beach BBQ' },
+  half: { item: "Rene's Custom Adventure – Half Day", label: 'Half Day Custom Adventure', bbq: false, duration: 'Half Day' },
+  full: { item: "Rene's Custom Adventure – Full Day (BBQ Included)", label: 'Full Day Custom Adventure with Beach BBQ', bbq: true, duration: 'Full Day' },
+  reef_half: { item: 'Half Day Reef Fishing', label: 'Half Day Reef Fishing', bbq: false, duration: 'Half Day' },
+  reef_full: { item: 'Full Day Reef Fishing', label: 'Full Day Reef Fishing', bbq: false, duration: 'Full Day' },
+  deep_half: { item: 'Half Day Deep Sea Fishing', label: 'Half Day Deep Sea Fishing', bbq: false, duration: 'Half Day' },
+  deep_full: { item: 'Full Day Deep Sea Fishing', label: 'Full Day Deep Sea Fishing', bbq: false, duration: 'Full Day' },
+  beach_half: { item: 'Half Day Secret Beach Escape', label: 'Half Day Secret Beach Escape', bbq: false, duration: 'Half Day' },
+  beach_full: { item: 'Full Day Secret Beach Escape', label: 'Full Day Secret Beach Escape', bbq: false, duration: 'Full Day' },
+  sunset: { item: 'Private Sunset Cruise', label: 'Private Sunset Cruise', bbq: false, duration: 'Sunset' },
 } as const;
+type TourKey = keyof typeof TOURS;
 
 function same(a: string, b: string) {
   const x = Buffer.from(a);
@@ -48,8 +56,9 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'bad json' }, { status: 400 });
   }
-  const tour: keyof typeof TOURS = body.tour === 'full' ? 'full' : body.tour === 'deepsea' ? 'deepsea' : 'half';
-  const guests = Math.max(1, Math.min(40, Math.floor(Number(body.guests)) || 1));
+  const tourIn = String(body.tour || 'half');
+  const tour: TourKey = tourIn === 'deepsea' ? 'deep_full' : (Object.prototype.hasOwnProperty.call(TOURS, tourIn) ? (tourIn as TourKey) : 'half');
+  const guests = Math.max(1, Math.min(8, Math.floor(Number(body.guests)) || 1));
   const snorkel = Math.max(0, Math.min(40, Math.floor(Number(body.snorkelSets)) || 0));
   const name = clean(body.name, 120);
   const email = clean(body.email, 180);
@@ -63,7 +72,7 @@ export async function POST(req: NextRequest) {
   const extra = Math.max(0, guests - INCLUDED_GUESTS);
   if (extra) {
     lines.push({ name: 'Additional Guest', quantity: extra, amount: CATALOG['Additional Guest'].amount, boat: CATALOG['Additional Guest'].boat });
-    if (tour !== 'half') {
+    if (t.bbq) {
       lines.push({ name: 'Beach BBQ – Extra Guest', quantity: extra, amount: CATALOG['Beach BBQ – Extra Guest'].amount, boat: false });
     }
   }
@@ -89,9 +98,9 @@ export async function POST(req: NextRequest) {
       line_items: lineItems,
       ...(email ? { customer_email: email } : {}),
       metadata: {
-        tourName: "Rene's Custom Adventure",
+        tourName: t.label,
         guestCount: String(guests),
-        duration: tour === 'half' ? 'Half Day' : tour === 'deepsea' ? 'Full Day Deep Sea' : 'Full Day',
+        duration: t.duration,
         tripDate,
         pickup,
         source: 'renes-desk-quote',

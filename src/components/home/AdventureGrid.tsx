@@ -70,7 +70,7 @@ export default function AdventureGrid() {
 
         tagline: 'Golden hour with champagne',
 
-        price: 350,
+        price: 400,
 
         videoSrc: `${base}/hero/sunset-ritual.mp4`,
 

@@ -19,9 +19,15 @@ export interface CatalogItem {
 
 export const CATALOG: Record<string, CatalogItem> = {
   "Rene's Custom Adventure – Half Day": { amount: 40000, boat: true },
-  "Rene's Custom Adventure – Full Day (BBQ Included)": { amount: 67500, boat: true },
-  "Full Day Deep Sea Custom Charter with Beach BBQ": { amount: 90000, boat: true },
-  'Additional Guest': { amount: 7500, boat: false },
+  "Rene's Custom Adventure – Full Day (BBQ Included)": { amount: 67500, boat: true },  // Price sheet 27 Nov 2026 (Chris). Quoted from Rene's Desk; base covers up to 4 guests.
+  "Half Day Reef Fishing": { amount: 40000, boat: true },
+  "Full Day Reef Fishing": { amount: 60000, boat: true },
+  "Half Day Deep Sea Fishing": { amount: 60000, boat: true },
+  "Full Day Deep Sea Fishing": { amount: 90000, boat: true },
+  "Half Day Secret Beach Escape": { amount: 40000, boat: true },
+  "Full Day Secret Beach Escape": { amount: 60000, boat: true },
+  "Private Sunset Cruise": { amount: 40000, boat: true },
+  'Additional Guest': { amount: 7500, boat: true },
   'Beach BBQ – Extra Guest': { amount: 2500, boat: false },
   'Snorkel Gear Rental': { amount: 1500, boat: false },
   'T-Shirt – Adult (S/M/L/XL)': { amount: 2500, boat: false },
