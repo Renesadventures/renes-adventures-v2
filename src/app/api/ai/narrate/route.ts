@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 
 // Default to "Adam" voice — warm, narrative male. Update to a cloned Captain René voice ID when available.
-const DEFAULT_VOICE_ID = 'pNInz6obpgDQGcFmaJgB'; // Adam
+const DEFAULT_VOICE_ID = 'nPczCjzI2devNBz1zQrb'; // Brian (American, same voice as the 30-day reels)
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
@@ -40,7 +40,8 @@ export async function POST(req: NextRequest) {
         },
         body: JSON.stringify({
           text,
-          model_id: 'eleven_multilingual_v2',
+          model_id: 'eleven_turbo_v2_5',
+          language_code: 'en',
           voice_settings: {
             stability: 0.65,
             similarity_boost: 0.80,
