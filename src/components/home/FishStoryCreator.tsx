@@ -425,10 +425,28 @@ export default function FishStoryCreator() {
       setError('Generate your story first to create a poster.');
       return;
     }
-    const a = document.createElement('a');
-    a.href = posterDataUrl;
-    a.download = `fish-story-${Date.now()}.png`;
-    a.click();
+    void (async () => {
+      const blob = await (await fetch(posterDataUrl)).blob();
+      const file = new File([blob], 'renes-fish-story.png', { type: 'image/png' });
+      // iPhone/Android: the share sheet has "Save Image" — a plain download link does nothing on iOS.
+      try {
+        const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && nav.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'My Belize Fish Story' });
+          return;
+        }
+      } catch {
+        /* user closed the sheet: fall through to a normal download */
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fish-story-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    })();
   };
 
   /* --- Share helpers ---------------------------------------------- */
@@ -436,8 +454,22 @@ export default function FishStoryCreator() {
     ? `${story.caption}\n\n${story.hashtags}`
     : '';
 
-  const shareToWhatsApp = () => {
+  const shareToWhatsApp = async () => {
     if (!shareText) return;
+    // Send the poster itself, not just the words: the share sheet lets the guest pick WhatsApp.
+    if (posterDataUrl) {
+      try {
+        const blob = await (await fetch(posterDataUrl)).blob();
+        const file = new File([blob], 'renes-fish-story.png', { type: 'image/png' });
+        const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+        if (nav.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], text: shareText });
+          return;
+        }
+      } catch {
+        return; // guest closed the share sheet
+      }
+    }
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 

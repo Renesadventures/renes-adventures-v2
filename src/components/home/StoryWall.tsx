@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, Share2, X, Volume2, VolumeX, Camera, Sparkles } from 'lucide-react';
+import GuestStoriesLive from './GuestStoriesLive';
 
 type StoryItem = {
   id: number;
@@ -324,6 +325,8 @@ export default function StoryWall() {
             );
           })}
         </div>
+
+        <GuestStoriesLive />
 
         {/* Share your story CTA */}
         <div className="mt-14 max-w-2xl mx-auto text-center">

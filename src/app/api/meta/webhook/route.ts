@@ -258,7 +258,8 @@ async function recordAndDraft(opts: {
  */
 async function handleWhatsAppEntry(entry: MetaEntry): Promise<void> {
   for (const change of entry.changes ?? []) {
-    if (change.field !== 'messages') continue;
+    // Coexistence: replies typed on Rene's phone arrive as 'smb_message_echoes'.
+    if (change.field !== 'messages' && change.field !== 'smb_message_echoes') continue;
     const v = change.value ?? {};
 
     // The contacts array is the only place the guest's display name appears.
