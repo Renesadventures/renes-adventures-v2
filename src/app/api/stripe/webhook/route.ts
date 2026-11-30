@@ -97,12 +97,14 @@ export async function POST(req: NextRequest) {
           if (cd?.email) vals.email_from = cd.email;
           must(await updateLead(leadId, vals), 'update lead');
           const special = s.custom_fields?.find((f) => f.key === 'special_requests')?.text?.value;
+          const lodging = s.custom_fields?.find((f) => f.key === 'lodging')?.text?.value;
           must(
             await postLeadNote(
               leadId,
               noteHtml(
                 paid
                   ? `PAID ${usd(s.amount_total)} for ${what} (${s.metadata?.duration || ''}, ${s.metadata?.guestCount || '?'} guests${s.metadata?.tripDate ? `, ${s.metadata.tripDate}` : ''}).` +
+                      (lodging ? `\nStaying at: ${lodging}` : '') +
                       (special ? `\nNotes for the captain: ${special}` : '') +
                       '\nConfirm the date with René and send the welcome message.'
                   : `Did NOT finish paying for ${what} (${usd(s.amount_total)} quoted). The payment page expired.\nFollow up: a friendly WhatsApp or email to ask if they have questions or prefer Venmo/cash.`,

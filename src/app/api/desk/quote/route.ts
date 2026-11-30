@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
       success_url: `${baseUrl}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/tours/custom-charter`,
       phone_number_collection: { enabled: true },
-      custom_fields: [{ key: 'special_requests', label: { type: 'custom', custom: 'Special requests or notes for your captain' }, type: 'text', optional: true }],
+      custom_fields: [{ key: 'lodging', label: { type: 'custom', custom: 'Where are you staying? Resort or villa' }, type: 'text', optional: true }, { key: 'special_requests', label: { type: 'custom', custom: 'Special requests or notes for your captain' }, type: 'text', optional: true }],
     });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Stripe error' }, { status: 500 });

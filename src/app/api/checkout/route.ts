@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
       cancel_url: `${baseUrl}/tours/custom-charter?canceled=true`,
       phone_number_collection: { enabled: true },
       custom_fields: isTrip
-        ? [{ key: 'special_requests', label: { type: 'custom', custom: 'Special requests or notes for your captain' }, type: 'text', optional: true }]
+        ? [{ key: 'lodging', label: { type: 'custom', custom: 'Where are you staying? Resort or villa' }, type: 'text', optional: true }, { key: 'special_requests', label: { type: 'custom', custom: 'Special requests or notes for your captain' }, type: 'text', optional: true }]
         : [],
     });
 
