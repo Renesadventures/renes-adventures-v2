@@ -113,6 +113,24 @@ export async function POST(req: NextRequest) {
   lineItems.push({ price_data: { currency: 'usd', product_data: { name: 'Belize Sales Tax (12.5%)' }, unit_amount: q.tax }, quantity: 1 });
   lineItems.push({ price_data: { currency: 'usd', product_data: { name: 'Card Processing Fee (6%)' }, unit_amount: q.cardFee }, quantity: 1 });
 
+  // ---- Deposit: $100 today, card saved; the balance is charged 48 h before the
+  // trip unless the guest chooses cash or Venmo at the dock (cash skips the 6% card fee).
+  // Trips less than ~2.5 days away, or with no boat, are paid in full as before.
+  const DEPOSIT = Math.round(Number(process.env.DEPOSIT_USD || 100) * 100);
+  const daysOut = tripDate ? (Date.parse(tripDate + 'T12:00:00Z') - Date.now()) / 86400000 : 99;
+  const useDeposit = isTrip && q.total > DEPOSIT && daysOut > 2.5 && process.env.DEPOSIT_OFF !== '1';
+  const balanceDue = q.total - DEPOSIT;
+  const money = (c: number) => `$${(c / 100).toFixed(2)}`;
+  const payItems: Stripe.Checkout.SessionCreateParams.LineItem[] = useDeposit
+    ? [{ price_data: { currency: 'usd', product_data: { name: `Deposit: ${tourName}`, description: `Trip total ${money(q.total)}. Balance ${money(balanceDue)} is charged to this card 48 hours before your trip, or pay cash / Venmo at the dock.` }, unit_amount: DEPOSIT }, quantity: 1 }]
+    : lineItems;
+  const depositParams = useDeposit
+    ? {
+        customer_creation: 'always' as const,
+        payment_intent_data: { setup_future_usage: 'off_session' as const, description: `Deposit: ${tourName}` },
+        custom_text: { submit: { message: `Today you pay a ${money(DEPOSIT)} deposit. The balance of ${money(balanceDue)} is charged to this card 48 hours before your trip, unless you choose to pay cash or Venmo at the dock. Free rescheduling up to 48 hours before your trip; within 48 hours, payments are non-refundable.` } },
+      }
+    : {};
   const stripe = new Stripe(stripeSecretKey, { apiVersion: '2026-01-28.clover' });
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.renesadventures.tours';
 
@@ -120,10 +138,14 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'payment',
-      line_items: lineItems,
+      line_items: payItems,
+      ...depositParams,
       ...(email ? { customer_email: email } : {}),
       metadata: {
         tourName,
+        quoteTotal: String(q.total),
+        cardFee: String(q.cardFee),
+        deposit: useDeposit ? String(DEPOSIT) : '',
         guestCount: String(guestCount),
         duration,
         tripDate: tripDate || '',

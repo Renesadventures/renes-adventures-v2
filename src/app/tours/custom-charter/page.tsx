@@ -825,7 +825,7 @@ export default function CustomCharterPage() {
                 <div className="flex justify-between text-sm text-white/80 mt-1"><span>Belize Sales Tax (12.5%)</span><span>{formatMoney(tax)}</span></div>
                 <div className="flex justify-between text-sm text-white/80 mt-1"><span>Card Processing Fee (6%)</span><span>{formatMoney(serviceFee)}</span></div>
                 <div className="mt-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3 py-2 text-sm text-emerald-100">
-                  <b>Save {formatMoney(serviceFee)}:</b> pay with Venmo or cash and skip the 6% card fee ({formatMoney(liveTotal - serviceFee)} total). Message, call or email us to book that way.
+                  <b>Reserve with a $100 deposit today.</b> The balance is charged to your card 48 hours before your trip, or pay it in cash or Venmo at the dock and skip the 6% card fee on it.
                 </div>
 
                 <button onClick={handleCheckout} disabled={checkoutLoading} className="mt-4 w-full rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-black font-bold py-3 flex items-center justify-center gap-2 transition-all">
