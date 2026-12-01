@@ -56,6 +56,10 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'bad json' }, { status: 400 });
   }
+  // Desk hourly health check: prove auth + Stripe config only. Never create a live Stripe checkout.
+  if (body.healthCheck === true) {
+    return NextResponse.json({ ok: true, healthCheck: true });
+  }
   const tourIn = String(body.tour || 'half');
   const tour: TourKey = tourIn === 'deepsea' ? 'deep_full' : (Object.prototype.hasOwnProperty.call(TOURS, tourIn) ? (tourIn as TourKey) : 'half');
   const guests = Math.max(1, Math.min(8, Math.floor(Number(body.guests)) || 1));
