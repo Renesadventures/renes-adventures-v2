@@ -24,8 +24,8 @@ export const socialLinks: SocialLink[] = [
   {
     platform: 'facebook',
     label: 'Facebook',
-    href: 'https://www.facebook.com/renesadventures',
-    handle: '@renesadventures',
+    href: 'https://www.facebook.com/profile.php?id=811576188703526',
+    handle: "Rene's Adventures",
     enabled: true,
   },
   {
