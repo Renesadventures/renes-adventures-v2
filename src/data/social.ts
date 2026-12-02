@@ -40,14 +40,14 @@ export const socialLinks: SocialLink[] = [
     label: 'TikTok',
     href: 'https://www.tiktok.com/@renesadventures',
     handle: '@renesadventures',
-    enabled: false, // TODO: flip once the TikTok account is created
+    enabled: true,
   },
   {
     platform: 'youtube',
     label: 'YouTube',
-    href: 'https://www.youtube.com/@renesadventures',
-    handle: '@renesadventures',
-    enabled: false, // TODO: flip once the YouTube channel is created
+    href: 'https://www.youtube.com/@Renes_Adventures',
+    handle: '@Renes_Adventures',
+    enabled: true,
   },
 ];
 
