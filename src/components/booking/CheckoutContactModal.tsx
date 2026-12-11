@@ -40,15 +40,70 @@ export default function CheckoutContactModal({ open, summary, totalLabel, cardFe
   const [marketingOk, setMarketingOk] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const first = useRef<HTMLInputElement>(null);
+  /** True once this opening of the form has already been saved to the CRM. */
+  const captured = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    captured.current = false;
     track(EVENTS.BOOKING_STARTED, { item: summary, page: window.location.pathname });
     setTimeout(() => first.current?.focus(), 50);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, summary, onClose]);
+
+  /**
+   * Save whoever they are the moment they have typed enough, without waiting
+   * for the button.
+   *
+   * On 10 December two guests opened this form — one for a full day for four,
+   * one for a half day for two — and closed it again. Both are gone for good:
+   * no name, no email, no phone, nothing to follow up. They are invisible in
+   * the CRM and show up only as a number in an alert nobody can act on.
+   *
+   * So once there is a name and a way to reach them, that goes to the CRM on
+   * its own about a second and a half later. keepalive lets the request finish
+   * even if the tab is closing, which is the exact moment we were losing them.
+   * It runs once per opening of this form; if they go on and pay, the CRM
+   * matches on the email or phone and adds to the same lead rather than
+   * making a second one.
+   */
+  useEffect(() => {
+    if (!open || captured.current || busy) return;
+    const n = name.trim();
+    const em = email.trim();
+    const ph = phone.trim();
+    const emailOk = !!em && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+    const phoneOk = ph.replace(/\D/g, '').length >= 7;
+    if (!n || (!emailOk && !phoneOk)) return;
+
+    const t = setTimeout(() => {
+      if (captured.current) return;
+      captured.current = true;
+      void fetch('/api/crm/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          name: n,
+          email: emailOk ? em : undefined,
+          phone: phoneOk ? ph : undefined,
+          tripDate: tripDate || undefined,
+          source: 'Website',
+          interest: `Unfinished booking \u2014 ${summary}`,
+          message:
+            `Filled in the booking form for ${summary} (${totalLabel}) but has not paid yet. ` +
+            `Saved as soon as they left a way to reach them, so this may be an abandoned booking ` +
+            `rather than a finished one — check before treating it as a sale.`,
+          page: window.location.pathname,
+        }),
+      }).catch(() => {
+        // A lost capture must never interrupt someone trying to book.
+      });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [open, busy, name, email, phone, tripDate, summary, totalLabel]);
 
   if (!open) return null;
 
