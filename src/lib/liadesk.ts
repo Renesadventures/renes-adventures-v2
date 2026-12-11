@@ -200,9 +200,19 @@ export async function findOpenLead(
 ): Promise<number | null> {
   const ors: unknown[][] = [];
   if (email) ors.push(['email_normalized', '=', email.trim().toLowerCase()]);
-  // phone_mobile_search matches phone OR mobile, ignoring spaces/dashes.
   if (phone && phone.replace(/\D/g, '').length >= 7) {
-    ors.push(['phone_mobile_search', '=', phone.trim()]);
+    const p = phone.trim();
+    // phone_mobile_search is Odoo's normalised index over phone OR mobile,
+    // ignoring spaces and dashes. It is the right field to ask first — but it
+    // is not reliable on its own. Searching it for a number that seven leads
+    // share returned only five of them, which is exactly how one WhatsApp
+    // contact ended up with seven separate leads in two days: each new message
+    // failed to find the open lead and started another one.
+    //
+    // So ask the plain column too. Matching more widely can only ever join a
+    // message to a conversation that is already this guest's.
+    ors.push(['phone_mobile_search', '=', p]);
+    ors.push(['phone', '=', p]);
   }
   if (!ors.length) return null;
   const domain: unknown[] = [

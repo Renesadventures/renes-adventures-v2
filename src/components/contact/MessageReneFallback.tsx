@@ -95,7 +95,7 @@ export default function MessageReneFallback() {
           email: email.trim() || undefined,
           phone: phone.trim() || undefined,
           message: message.trim() || undefined,
-          interest: 'Message from a WhatsApp button',
+          interest: 'Website form (WhatsApp button)',
           source: 'Website',
           page: window.location.pathname,
           company_website: trap,
