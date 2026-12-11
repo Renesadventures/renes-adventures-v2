@@ -243,8 +243,9 @@ export function handoffDirective(handoffs: Handoff[]): string {
       break;
     case 'blue_hole':
       lines.push(
-        'Be genuinely enthusiastic about the Blue Hole — it deserves it — but quote nothing and do not treat it as bookable here.',
-        'Say the team builds that day around the group and will come back to them.',
+        'Be genuinely enthusiastic about the Blue Hole — it deserves it. You know this day well now: the run out to Lighthouse Reef, the three sites, lunch ashore in the booby sanctuary, the hours, the food, who is allowed to dive. Answer all of that properly and at length.',
+        'The one thing you never give is the number. The day runs on whichever boat the group size and the weather call for, so there is no list price to quote and no range to hint at — and gear hire and park fees sit outside the charter anyway.',
+        'Say the team builds that day around the group and will come back to them with the figure, then make sure it is going to them now.',
       );
       break;
     case 'price':

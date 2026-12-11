@@ -146,17 +146,72 @@ function buildCorpus(): Passage[] {
     );
   }
 
-  // ---- Blue Hole gets its own passage so the handling rule travels with it.
+  // ---- The Blue Hole, in four passages.
+  //
+  //      It is the highest-value trip on the list and the only one with no
+  //      posted price, and for a long time that was all Lia knew about it. So
+  //      the most valuable enquiry we get was also the one she could say least
+  //      about: she handed it over and the guest learned nothing. The number is
+  //      genuinely not hers to give — the day runs on whichever boat the group
+  //      and the weather call for — but everything around the number is, and
+  //      that is the part that actually sells the trip.
+  //
+  //      Written from the description Chris sends guests himself, so what she
+  //      says and what he sends are the same day. Deliberately free of figures;
+  //      stripMoney is the backstop, not the plan.
   out.push(
     passage(
       'product:blue-hole-policy',
       'product',
       'The Great Blue Hole — how it is handled',
-      'The Great Blue Hole is a near-perfect circle roughly three hundred feet deep, ' +
-        'one of the great underwater wonders, about two hours out from San Pedro. ' +
-        'It is a full-day open-water trip and it is handled by enquiry only: it is ' +
-        'never quoted or booked in chat. Any Blue Hole conversation goes to the team, ' +
-        'who build the day around the group and the season.',
+      'The Great Blue Hole is handled by enquiry only. It is never quoted or ' +
+        'booked in chat, because the day runs on whichever boat the group size ' +
+        'and the weather call for, so there is no list price to give. Lia can ' +
+        'describe the day in full — the stops, the hours, the food, the gear, ' +
+        'who can dive — but the figure comes from the team, who build the day ' +
+        'around the group and come back to the guest with it.',
+    ),
+    passage(
+      'product:blue-hole-day',
+      'product',
+      'The Great Blue Hole — what the day is actually like',
+      'The Great Blue Hole is a near-perfect circle roughly three hundred feet ' +
+        'deep, one of the great underwater wonders, out at Lighthouse Reef Atoll ' +
+        'about two hours from San Pedro. It is a full-day private charter: away ' +
+        'around six in the morning, back around four in the afternoon, close to ' +
+        'ten hours in all, with about two hours running each way. The day takes ' +
+        'in the Blue Hole itself, Half Moon Caye Wall and The Aquarium — two of ' +
+        'the finest reef sites in Belize — and Half Moon Caye Island, a protected ' +
+        'bird sanctuary where the red-footed boobies nest and where lunch is ' +
+        'served ashore. Snorkellers and divers go on the same charter, so a group ' +
+        'that wants both is not split up. It is a long, real day on open water ' +
+        'and it is weather-dependent; it is not a relaxed half day close to shore.',
+    ),
+    passage(
+      'product:blue-hole-food',
+      'product',
+      'The Great Blue Hole — breakfast, island lunch and drinks',
+      'On the Blue Hole charter a traditional Belizean breakfast is served on the ' +
+        'way out: eggs, beans, sausage, fry jacks, fresh fruit and coffee. Lunch ' +
+        'is ashore on Half Moon Caye — rice and beans, Belizean stewed chicken and ' +
+        'potato salad — with a vegetarian option of fresh fruit salad or vegetable ' +
+        'salad for anyone who needs it. Water, assorted sodas, rum punch, beer, ' +
+        'fruit and snacks are on board all day.',
+    ),
+    passage(
+      'product:blue-hole-diving',
+      'product',
+      'The Great Blue Hole — diving, snorkelling and what is charged separately',
+      'Guests on the Blue Hole charter can dive or snorkel. Divers must be at ' +
+        'least fifteen years old and hold a valid Open Water certification, and ' +
+        'every dive stays within that diver\'s certification limits and experience ' +
+        'and is subject to the dive guide\'s safety assessment on the day. Anyone ' +
+        'who is not certified snorkels instead, which is a full day of its own at ' +
+        'Half Moon Caye Wall and The Aquarium. Snorkelling equipment, scuba BCD ' +
+        'and regulator, and air tanks are all available to hire and are charged ' +
+        'separately from the charter, as are the marine park entrance fees for ' +
+        'Lighthouse Reef, which are per person. Fuel and applicable taxes are ' +
+        'included in the charter itself.',
     ),
   );
 
