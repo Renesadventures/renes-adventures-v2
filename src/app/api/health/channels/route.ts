@@ -15,8 +15,11 @@ import crypto from 'crypto';
  * only question that matters — "if a customer writes right now, will you send
  * it to us?" — and the Watchtower asks it every hour.
  *
- * Auth: x-lia-key must equal LIA_INTERNAL_KEY. It reveals how the plumbing is
- * configured, so it is not left open.
+ * Auth: x-lia-key must match DESK_KEY or LIA_INTERNAL_KEY. It reveals how the
+ * plumbing is configured, so it is not left open. Both are accepted because the
+ * Watchtower on the server already holds one shared key and calls several of
+ * our routes with it; making this route fussier than its neighbours bought
+ * nothing and cost an evening of 401s.
  */
 
 export const runtime = 'nodejs';
@@ -49,8 +52,11 @@ async function graph(path: string, token: string): Promise<{ ok: boolean; json: 
 }
 
 export async function GET(req: NextRequest) {
-  const key = process.env.LIA_INTERNAL_KEY || '';
-  if (!key || !same(req.headers.get('x-lia-key') || '', key)) {
+  const sent = req.headers.get('x-lia-key') || '';
+  const allowed = [process.env.DESK_KEY, process.env.LIA_INTERNAL_KEY].filter(
+    (k): k is string => Boolean(k),
+  );
+  if (!allowed.length || !allowed.some((k) => same(sent, k))) {
     return NextResponse.json({ error: 'not allowed' }, { status: 401 });
   }
 
