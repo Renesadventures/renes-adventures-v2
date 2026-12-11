@@ -1491,14 +1491,30 @@ export function TourMobileSummaryBar() {
             className="w-full px-5 py-4 flex items-center justify-between gap-4"
           >
             <div className="min-w-0 text-left">
-              <div className="text-xs uppercase tracking-[0.35em] text-slate-600">Estimated total</div>
-              <div className="mt-1 text-lg font-black text-slate-900">{formatMoney(estimatedTotal)}</div>
+              {/*
+                The desktop panels already know the Blue Hole has no posted
+                price. This bar did not, so on a phone - which is where almost
+                every guest reads the page - it quietly totalled up the
+                placeholder, added tax and a service fee, and showed a number
+                nobody would ever be charged. A wrong total is worse than no
+                total: the guest carries it into the conversation.
+              */}
+              <div className="text-xs uppercase tracking-[0.35em] text-slate-600">
+                {tour.inquiryOnly ? 'Priced for your group' : 'Estimated total'}
+              </div>
+              <div className="mt-1 text-lg font-black text-slate-900">
+                {tour.inquiryOnly ? 'Ask René' : formatMoney(estimatedTotal)}
+              </div>
               <div className="text-xs text-slate-500 truncate">{tour.title}</div>
             </div>
-            <ChevronDown className={`h-5 w-5 text-slate-700 transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              className={`h-5 w-5 text-slate-700 transition-transform ${open ? 'rotate-180' : ''} ${
+                tour.inquiryOnly ? 'invisible' : ''
+              }`}
+            />
           </button>
 
-          {open ? (
+          {open && !tour.inquiryOnly ? (
             <div className="px-5 pb-5">
               <TourOrderSummaryPanel />
             </div>
@@ -1510,7 +1526,7 @@ export function TourMobileSummaryBar() {
                 rel="noopener noreferrer"
                 className="h-12 rounded-2xl bg-amber-400 text-slate-950 font-black border border-black/10 hover:brightness-105 transition flex items-center justify-center"
               >
-                Book This Adventure
+                {tour.inquiryOnly ? 'Ask About This Trip' : 'Book This Adventure'}
               </a>
             </div>
           )}
@@ -1535,7 +1551,9 @@ export function TourStickyBookingBar() {
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="font-extrabold text-slate-900 truncate">{tour.title}</div>
-              <div className="text-xl font-extrabold text-slate-900">{formatMoney(price)}</div>
+              <div className="text-xl font-extrabold text-slate-900">
+                {tour.inquiryOnly ? 'Ask René' : formatMoney(price)}
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <Link

@@ -177,9 +177,14 @@ export const tours: Tour[] = [
     title: "Blue Hole Adventure",
     slug: 'blue-hole',
     description: "A perfect circle of darkness in the Caribbean. Three hundred feet deep. One of seven underwater wonders. Two hours from San Pedro — and a lifetime from ordinary.",
+    // No posted price. Lighthouse Reef is two hours out and the day runs on
+    // whichever boat the group size and the weather call for, so the figure
+    // changes with the trip. The 900 below is a placeholder the calculator
+    // needs and must never reach a guest - inquiryOnly is what stops it.
     price: 900,
+    inquiryOnly: true,
     fullDayPrice: null,
-    duration: 'Full Day (8 hours)',
+    duration: 'Full Day (9.5-10 hours)',
     fullDayDuration: null,
     hasHalfDay: false,
     hasFullDay: true,
@@ -188,12 +193,13 @@ export const tours: Tour[] = [
     additionalGuestPrice: 75,
     imageUrl: '/images/tours/hol-chan-snorkel.jpg',
     features: [
-      "Visit the iconic Great Blue Hole",
-      "Snorkel crystal-clear reef systems en route",
-      "Full-day open-water adventure",
-      "Expert captain and crew the entire way",
-      "All gear, water, snacks, and rum punch included",
-      "Photography opportunities at every stop"
+      "The Great Blue Hole, at Lighthouse Reef - two hours out, and worth every minute",
+      "Half Moon Caye Wall and The Aquarium: two of the finest reef dives in Belize",
+      "Lunch on Half Moon Caye, in the red-footed booby sanctuary",
+      "Snorkellers and divers on the same charter, so nobody is left behind",
+      "Belizean breakfast on the way out; drinks, fruit and snacks all day",
+      "Away 6:00am to around 4:00pm - a long, real day on open water",
+      "Snorkel and scuba gear for hire; marine park fees are charged per person"
     ]
   },
   {

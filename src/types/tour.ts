@@ -16,6 +16,14 @@ export interface Tour {
   fullDayPrice: number | null;
   fullDayDuration: string | null;
 
+  /**
+   * This trip has no posted price. The Blue Hole is the only one: the day runs
+   * on whichever boat the group and the weather call for, so the number is a
+   * conversation, not a figure on a page. Anything that would print a price
+   * must check this first.
+   */
+  inquiryOnly?: boolean;
+
   priceFullDay?: number;
   priceWithout?: number;
   bbqPricing?: {
