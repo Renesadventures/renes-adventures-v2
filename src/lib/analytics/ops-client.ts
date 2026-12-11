@@ -15,11 +15,19 @@ export type OpsClientKind =
   | 'phone_click'
   | 'booking_started'
   | 'purchase'
-  | 'guide_view';
+  | 'guide_view'
+  | 'journey';
 
 export function sendOpsEvent(
   kind: OpsClientKind,
-  data: { page?: string; item?: string; value?: number; ref?: string } = {},
+  data: {
+    page?: string;
+    item?: string;
+    value?: number;
+    ref?: string;
+    /** The visit path so far: pages in order, seconds spent on each. */
+    path?: { p: string; s: number }[];
+  } = {},
 ): void {
   if (typeof window === 'undefined') return;
   try {
@@ -31,6 +39,7 @@ export function sendOpsEvent(
       // An id the caller owns (a Stripe session, say) so the same thing
       // reported twice is written once.
       ref: data.ref,
+      path: data.path,
     });
     const blob = new Blob([body], { type: 'application/json' });
     if (navigator.sendBeacon && navigator.sendBeacon('/api/ops/event', blob)) return;

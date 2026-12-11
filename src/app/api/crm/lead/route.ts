@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { createLead, LEAD_SOURCES, type LeadInput, type LeadSource } from '@/lib/liadesk';
 import { draftAndAttach } from '@/lib/lia-brain/draft';
 import { sendCapiEvent, metaCookies, capiConfigured } from '@/lib/analytics/meta-capi';
+import { geoFromHeaders, describeGeo, localTimeFor } from '@/lib/analytics/geo';
 import { sendTikTokEvent, tiktokCookies, tiktokConfigured } from '@/lib/analytics/tiktok-events';
 
 /**
@@ -91,6 +92,19 @@ export async function POST(req: NextRequest) {
     extra: {
       page: clean(body.page, 300),
       referrer: req.headers.get('referer') || undefined,
+      // Where they are and what time it is for them, worked out at the edge.
+      // The IP itself is never read into the lead. "Amsterdam, Netherlands,
+      // 09:12 their time" is the difference between a good first message and
+      // waking someone at four in the morning.
+      ...(() => {
+        const geo = geoFromHeaders(req.headers);
+        const where = describeGeo(geo);
+        const when = localTimeFor(geo);
+        return {
+          Location: where,
+          'Their local time when they wrote': when,
+        };
+      })(),
     },
   };
 

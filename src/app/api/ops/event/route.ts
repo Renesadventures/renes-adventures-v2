@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { attributionFromCookieHeader } from '@/lib/attribution';
 import { logOpsEvent, type OpsKind } from '@/lib/liadesk';
+import { geoFromHeaders, describeGeo } from '@/lib/analytics/geo';
 
 /**
  * POST /api/ops/event
@@ -32,6 +33,10 @@ const ALLOWED: Record<string, { kind: OpsKind; oncePer: 'session' | 'minute' | '
   // paid — or add a second row and double every paid count on /ops. Keyed on
   // the Stripe session id so a refresh or a second device writes once.
   purchase: { kind: 'other', oncePer: 'ref', note: 'Booking confirmed on the website' },
+  // The whole path through the site with seconds on each page, sent when a
+  // page is hidden or closed. Capped at one row a minute per session; the most
+  // recent row for a session is the fullest one, so a report reads the last.
+  journey: { kind: 'other', oncePer: 'minute', note: 'Visit path' },
 };
 
 /** Simple per-instance limit: 30 beacons per IP per minute. */
@@ -56,7 +61,7 @@ export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (limited(ip)) return NextResponse.json({ ok: true, skipped: 'rate' });
 
-  let body: { kind?: string; page?: string; item?: string; value?: number; ref?: string };
+  let body: { kind?: string; page?: string; item?: string; value?: number; ref?: string; path?: unknown };
   try {
     body = JSON.parse(await req.text());
   } catch {
@@ -82,18 +87,53 @@ export async function POST(req: NextRequest) {
   const item = typeof body.item === 'string' ? body.item.slice(0, 120) : undefined;
   const t = attribution.last || attribution.first;
 
+  // Where they are, worked out at the edge from headers Vercel already set.
+  // The IP itself is never read into the record — only the country, region,
+  // city and timezone, which is what anyone actually wants to know.
+  const geo = geoFromHeaders(req.headers);
+  const where = describeGeo(geo);
+
+  // The visit path: [{ p: '/tours/blue-hole', s: 42 }, ...] in order, seconds
+  // on each. Trimmed hard, because this is a public endpoint.
+  const path = Array.isArray(body.path)
+    ? (body.path as unknown[])
+        .slice(0, 40)
+        .map((row) => {
+          const r = row as { p?: unknown; s?: unknown };
+          const pg = typeof r?.p === 'string' ? r.p.slice(0, 120) : undefined;
+          const sec = typeof r?.s === 'number' && Number.isFinite(r.s)
+            ? Math.max(0, Math.min(7200, Math.round(r.s)))
+            : undefined;
+          return pg ? { p: pg, s: sec ?? 0 } : undefined;
+        })
+        .filter(Boolean)
+    : undefined;
+
+  const dwell = path?.length
+    ? (path as { s: number }[]).reduce((n, r) => n + r.s, 0)
+    : undefined;
+
   // Answer the browser at once; write to Lia Desk after the response.
   after(async () => {
     const res = await logOpsEvent({
       kind: rule.kind,
       channel: 'website',
       summary:
-        [rule.note, item, t ? `from ${t.source}` : undefined].filter(Boolean).join(' · ') ||
-        undefined,
+        [
+          rule.note,
+          item,
+          path?.length ? `${path.length} page${path.length === 1 ? '' : 's'}` : undefined,
+          typeof dwell === 'number' && dwell > 0 ? `${Math.round(dwell / 60) || 1} min on site` : undefined,
+          where ? `from ${where}` : undefined,
+          t ? `via ${t.source}` : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined,
       page,
       value: typeof body.value === 'number' ? body.value : undefined,
       externalRef,
       attribution,
+      payload: geo || path ? { geo, path, dwellSeconds: dwell } : undefined,
     });
     if (!res.ok && !/already recorded/i.test(res.error || '')) {
       console.error('[ops/event] Lia Desk rejected', rule.kind, res.error);

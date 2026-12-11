@@ -10,6 +10,7 @@ import {
   touchFromLocation,
 } from '@/lib/attribution';
 import { sendOpsEvent } from '@/lib/analytics/ops-client';
+import { enterPage, pausePage, resumePage, snapshot } from '@/lib/analytics/journey';
 
 /**
  * Stamps every visit with where it came from, and tells Lia Desk once per
@@ -69,10 +70,55 @@ export default function OpsTracker() {
       if (isNew) {
         sendOpsEvent('visit', { page: window.location.pathname });
       }
+
+      // Start the clock on this page. The journey is sent when the page is
+      // hidden or closed, which is the only moment we reliably get.
+      enterPage(window.location.pathname);
     } catch {
       /* measurement must never break the page */
     }
   }, [pathname]);
+
+  // Send the path on the way out. pagehide fires on a tab close, a back
+  // button and a navigation away; visibilitychange covers switching apps on a
+  // phone, which is how most of these visits actually end.
+  useEffect(() => {
+    if (/^\/(ops|studio|admin)/.test(window.location.pathname)) return;
+
+    const flush = (force: boolean) => {
+      try {
+        const path = snapshot(force);
+        if (path?.length) sendOpsEvent('journey', { page: window.location.pathname, path });
+      } catch {
+        /* never break the page */
+      }
+    };
+
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') {
+        pausePage();
+        flush(true);
+      } else {
+        resumePage();
+      }
+    };
+    const onPageHide = () => {
+      pausePage();
+      flush(true);
+    };
+
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onPageHide);
+    // A long read on one page still gets reported, so a four-minute article is
+    // not invisible just because they never left the tab.
+    const tick = window.setInterval(() => flush(false), 60_000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onPageHide);
+      window.clearInterval(tick);
+    };
+  }, []);
 
   return null;
 }
