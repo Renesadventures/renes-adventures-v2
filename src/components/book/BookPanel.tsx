@@ -175,6 +175,11 @@ export default function BookPanel() {
     }
   }, [tourSlug, duration, date, guests, snorkel, bbq, step]);
 
+  // Each step starts at the top of the page, not wherever the last one was scrolled to.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
   // ---- money --------------------------------------------------------------
   const lines = useMemo(() => (b && !b.inquiry ? linesFor(b, duration, guests, snorkel, bbq) : []), [b, duration, guests, snorkel, bbq]);
   const q = useMemo(() => quote(lines), [lines]);
