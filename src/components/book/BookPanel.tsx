@@ -122,6 +122,8 @@ export default function BookPanel() {
       setDuration(bk.single ? 'single' : d === 'full' ? 'full' : 'half');
       const g = Number(params.get('g'));
       if (g >= 1 && g <= MAX_GUESTS) setGuests(g);
+      const sn = Number(params.get('s'));
+      if (sn >= 1) setSnorkel(Math.min(sn, g >= 1 && g <= MAX_GUESTS ? g : INCLUDED_GUESTS));
       if (params.get('b') === '1' && !bk.noBbq && !(bk.bbqIncludedOnFull && d === 'full')) setBbq(true);
       setStep('date');
     }

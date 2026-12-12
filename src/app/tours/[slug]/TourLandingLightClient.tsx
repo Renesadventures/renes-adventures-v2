@@ -54,7 +54,8 @@ type AddOnUiItem = {
 };
 
 function formatMoney(amount: number) {
-  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 0 })}`;
+  const d = Number.isInteger(amount) ? 0 : 2;
+  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 }
 
 function clamp(n: number, min: number, max: number) {
@@ -736,9 +737,10 @@ export function TourLandingLightProvider({
 
   // Same maths as checkout (quote() in checkout-catalog.ts): 10% fuel on the
   // boat only, 12.5% tax on everything plus fuel, 6% card fee on top.
-  const fuel = Math.round((basePrice + extraPassengerPrice) * 0.1);
-  const tax = Math.round((subtotal + fuel) * 0.125);
-  const serviceFee = Math.round((subtotal + fuel + tax) * 0.06);
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const fuel = cents((basePrice + extraPassengerPrice) * 0.1);
+  const tax = cents((subtotal + fuel) * 0.125);
+  const serviceFee = cents((subtotal + fuel + tax) * 0.06);
   const estimatedTotal = subtotal + fuel + tax + serviceFee;
 
   const value: TourLandingContextValue = {
@@ -796,6 +798,8 @@ export function TourPricingPanel() {
   const basePrice = isFullDay && tour.hasFullDay ? (tour.fullDayPrice ?? tour.price) : tour.price;
   const checkoutLabel = `${tour.title}${hasBothDurations ? ` – ${isFullDay ? 'Full Day' : 'Half Day'}` : ''}`;
 
+  const [extrasOpen, setShowExtras] = useState(false);
+  const showExtras = extrasOpen || (qtyById['snorkel-gear'] ?? 0) > 0;
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   // Book it themselves: carry the trip, length, guests and BBQ into /book,
   // where they pick a date and pay the $100 deposit. WhatsApp stays as the
@@ -804,6 +808,8 @@ export function TourPricingPanel() {
     setCheckoutLoading(true);
     const q = new URLSearchParams({ tour: tour.slug, d: isFullDay ? 'full' : 'half', g: String(guests) });
     if (bbqOn) q.set('b', '1');
+    const snorkelQty = qtyById['snorkel-gear'] ?? 0;
+    if (snorkelQty > 0) q.set('s', String(snorkelQty));
     window.location.href = `/book?${q.toString()}`;
   };
 
@@ -913,8 +919,20 @@ export function TourPricingPanel() {
         </div>
       )}
 
-      {uiAddOns
-        .filter((a) => a.id !== 'beach-bbq')
+      {!showExtras && (
+        <button
+          type="button"
+          onClick={() => setShowExtras(true)}
+          className="mt-2 w-full text-left text-sm text-amber-300 hover:text-amber-200"
+        >
+          + Add snorkel gear
+        </button>
+      )}
+
+      {/* Only extras the booking page can actually charge for. Shirts, hats and the
+          Hol Chan fee were never payable online (this button used to open WhatsApp). */}
+      {showExtras && uiAddOns
+        .filter((a) => a.id === 'snorkel-gear')
         .map((a) => {
           const qty = qtyById[a.id] ?? 0;
           return (
