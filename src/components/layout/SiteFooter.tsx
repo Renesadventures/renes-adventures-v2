@@ -114,7 +114,7 @@ export default function SiteFooter() {
               <br />
               Includes: water, sodas, snacks, rum punch, rods, tackle &amp; fishing licenses
               <br />
-              Prices do not include 12.5% tax, 6% service fee, or gratuity
+              Prices do not include the 10% fuel surcharge on the boat, 12.5% tax, the 6% card fee (cash and Venmo skip it), or gratuity
             </div>
           </div>
 
