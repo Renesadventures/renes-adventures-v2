@@ -80,7 +80,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'What is included',
         paragraphs: [
-          'Rene’s Adventures runs all-inclusive: fuel, rods, tackle, ice, water, sodas, snacks, rum punch, and fishing licenses are already in the posted price. The boat is fully licensed and insured — not the cash-only, handshake operation you will find at a lot of docks in the region. The price you see is the price you pay, plus tax, service fee, and whatever you decide to tip.',
+          'Rene’s Adventures includes rods, tackle, bait, ice, water, sodas, snacks, rum punch and fishing licences in the posted price. Fuel is the one extra: a 10% surcharge on the boat, shown before you pay. The boat is fully licensed and insured — not the cash-only, handshake operation you will find at a lot of docks in the region. At booking you see every line: the charter, the 10% fuel surcharge on the boat, 12.5% tax and a 6% card fee (cash and Venmo skip the card fee).',
           'René can arrange a larger boat or additional boats for your deep sea charter, and a beach BBQ can be added so the day ends with your catch cooked on the sand.',
         ],
       },
@@ -174,7 +174,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Why private is the upgrade',
         paragraphs: [
-          'A Secret Beach day with Rene’s Adventures is priced all-inclusive on the standard boat, with a beach BBQ available as an add-on. Ask René about a larger boat or additional boats for your group. You control the clock and the route. For a group that wants the postcard water without the cattle-crowd experience, the boat is the difference between a nice afternoon and a great one.',
+          'A Secret Beach day with Rene’s Adventures includes the boat, crew, drinks and snacks on the standard boat; a beach BBQ and snorkel gear are add-ons, and a 10% fuel surcharge applies to the boat. Ask René about a larger boat or additional boats for your group. You control the clock and the route. For a group that wants the postcard water without the cattle-crowd experience, the boat is the difference between a nice afternoon and a great one.',
         ],
       },
     ],
@@ -261,9 +261,9 @@ export const blogPosts: BlogPost[] = [
         ],
       },
       {
-        heading: 'Local, licensed, all-inclusive',
+        heading: 'Local, licensed and insured',
         paragraphs: [
-          'Rene’s Adventures is run by Captain René, a Belizean Maya captain born in Punta Gorda who grew up with the sea and reefs. The operation is fully licensed and insured. Standard boat rates include fuel, gear, ice, drinks, and licenses. For larger groups, René can arrange a larger boat or additional boats. Tell us what your ideal day looks like and we will build the charter around it.',
+          'Rene’s Adventures is run by Captain René, a Belizean Maya captain born in Punta Gorda who grew up with the sea and reefs. The operation is fully licensed and insured. Standard boat rates include the crew, ice, drinks and fishing licences; fuel is a 10% surcharge on the boat and snorkel gear is a small add-on. For larger groups, René can arrange a larger boat or additional boats. Tell us what your ideal day looks like and we will build the charter around it.',
         ],
       },
     ],
@@ -312,7 +312,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Booking it",
         paragraphs: [
-          "Every charter with Rene’s Adventures is private — your boat, your group, no strangers splitting rod time. Pricing is all-inclusive: fuel, tackle, ice, and licenses in the posted rate. Message on WhatsApp or check availability on the Reef Fishing page to get a date locked in.",
+          "Every charter with Rene’s Adventures is private — your boat, your group, no strangers splitting rod time. Rods, tackle, bait, ice and licences are in the posted rate; fuel is a 10% surcharge on the boat, shown before you pay. Message on WhatsApp or check availability on the Reef Fishing page to get a date locked in.",
         ],
       },
     ],
@@ -343,7 +343,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "The pricing model",
         paragraphs: [
-          "Every charter is private — it is your boat and your group, not a shared seat on someone else's schedule. Prices are all-inclusive: fuel, gear, ice, drinks, and licenses are built into the posted rate rather than added on afterward. Each tour is priced for up to 4 guests included, with additional guests at $75 per person on the standard boat. Ask René for a quote for larger groups.",
+          "Every charter is private — it is your boat and your group, not a shared seat on someone else's schedule. Ice, drinks and fishing licences are in the posted rate. Three things are added at checkout, all shown before you pay: a 10% fuel surcharge on the boat, 12.5% Belize tax, and a 6% card fee that cash and Venmo skip. Each tour is priced for up to 4 guests included, with additional guests at $75 per person on the standard boat. Ask René for a quote for larger groups.",
         ],
       },
       {

@@ -20,7 +20,7 @@ export const CONTENT_ANGLES = [
   'Sunset cruise romance',
   'Blue Hole bucket-list',
   'Family memory / kids on the boat',
-  'All-inclusive, licensed & insured trust',
+  'Licensed & insured, private-boat trust',
   'Behind the scenes with Captain Rene',
 ];
 
@@ -41,7 +41,7 @@ export function footageForTour(slug: string): string[] {
 }
 
 export const BRAND_VOICE = `Brand: Rene's Adventures — luxury PRIVATE boat charters on Ambergris Caye, Belize.
-Captain René is Belizean Maya, born in Punta Gorda, with a lifelong connection to the sea and reefs of Belize. Fully licensed and insured. All-inclusive pricing.
+Captain René is Belizean Maya, born in Punta Gorda, with a lifelong connection to the sea and reefs of Belize. Fully licensed and insured. Clear pricing, every line shown before you pay.
 Slogan (use it word for word, never change it): "Your day. Your boat. Your adventure." Close posts with it often. No fixed itinerary, no strangers on the boat.
 Ideal guest: a traveler who does NOT want a generic cattle-boat tour wasting their one week in Belize.
 NEVER use the words "eco-tourism" or "sustainable". If capacity comes up, describe the standard boat separately and say René can arrange a larger boat or additional boats for larger groups.
