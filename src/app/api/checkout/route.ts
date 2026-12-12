@@ -144,6 +144,19 @@ export async function POST(req: NextRequest) {
   const stripe = new Stripe(stripeSecretKey, { apiVersion: '2026-01-28.clover' });
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.renesadventures.tours';
 
+  // Preview copy: the live Stripe key is shared with it, so a test here would be a
+  // real charge. Stop before Stripe and show what would have happened instead.
+  if (process.env.VERCEL_ENV === 'preview' && stripeSecretKey.startsWith('sk_live')) {
+    const qs = new URLSearchParams({
+      tour: tourName,
+      date: tripDate || '',
+      today: money(useDeposit ? DEPOSIT : q.total),
+      total: money(q.total),
+      deposit: useDeposit ? '1' : '0',
+    });
+    return NextResponse.json({ url: `/book/preview-paid?${qs.toString()}` });
+  }
+
   try {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
