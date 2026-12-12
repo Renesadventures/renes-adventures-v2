@@ -1557,7 +1557,7 @@ export function TourStickyBookingBar() {
             </div>
             <div className="flex items-center gap-3">
               <Link
-                href="/checkout"
+                href="/book"
                 className="h-12 px-5 rounded-2xl border border-slate-200 bg-white text-slate-900 font-extrabold hover:bg-slate-50 transition flex items-center justify-center"
               >
                 Checkout

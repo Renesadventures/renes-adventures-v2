@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createLead } from '@/lib/liadesk';
 import { CATALOG, quote, type PricedLine } from '@/lib/checkout-catalog';
+import { isDateFree } from '@/lib/availability';
 
 /**
  * POST /api/checkout
@@ -104,6 +105,15 @@ export async function POST(req: NextRequest) {
   const duration = clean(body.duration, 40) || '';
   const tourName = clean(body.tourName, 120) || 'Booking';
   const isTrip = lines.some((l) => l.boat);
+
+  // One boat, one group a day: check the day again right before taking money.
+  // null = the Desk could not be reached; the booking goes through and René confirms.
+  if (isTrip && tripDate) {
+    const free = await isDateFree(tripDate);
+    if (free === false) {
+      return NextResponse.json({ error: 'Sorry, that day was just booked. Please pick another date.', taken: true }, { status: 409 });
+    }
+  }
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((l) => ({
     price_data: { currency: 'usd', product_data: { name: l.name }, unit_amount: l.amount },
