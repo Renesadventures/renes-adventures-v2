@@ -27,8 +27,47 @@ export function autoreplyEnabled(): boolean {
   return (process.env.LIA_SOCIAL_AUTOREPLY || '').toLowerCase() === 'on';
 }
 
-function pageToken(): string {
-  return process.env.META_PAGE_ACCESS_TOKEN || '';
+/** Rene's Adventures, the Facebook Page every call below acts as. */
+export const META_PAGE_ID = process.env.META_PAGE_ID || '811576188703526';
+
+let cachedPageToken: { token: string; at: number } | null = null;
+
+/**
+ * The Page's own token.
+ *
+ * Every call in this file acts AS the Page: "me/messages" means "send from the
+ * Page". A user or system-user token breaks all of them without a sound -
+ * Facebook answers "nonexisting field" and the guest simply never hears back.
+ * On 12 Dec 2026 that is exactly what production held: the "Lia Desk" system
+ * user's token. So we check who the configured token is, and if it is not the
+ * Page we trade it for the Page's token (a system user assigned to the Page is
+ * allowed to) and remember the answer for six hours.
+ */
+export async function pageAccessToken(): Promise<string> {
+  const configured = process.env.META_PAGE_ACCESS_TOKEN || '';
+  if (!configured) return '';
+  if (cachedPageToken && Date.now() - cachedPageToken.at < 6 * 3600_000) return cachedPageToken.token;
+  try {
+    const me = await fetch(`${GRAPH}/me?fields=id&access_token=${encodeURIComponent(configured)}`, { cache: 'no-store' });
+    const mj = (await me.json()) as { id?: string };
+    if (mj.id === META_PAGE_ID) {
+      cachedPageToken = { token: configured, at: Date.now() };
+      return configured;
+    }
+    const pg = await fetch(
+      `${GRAPH}/${META_PAGE_ID}?fields=access_token&access_token=${encodeURIComponent(configured)}`,
+      { cache: 'no-store' },
+    );
+    const pj = (await pg.json()) as { access_token?: string };
+    if (pj.access_token) {
+      cachedPageToken = { token: pj.access_token, at: Date.now() };
+      return pj.access_token;
+    }
+    console.error('[meta-graph] META_PAGE_ACCESS_TOKEN is not the Page token and could not be traded for it');
+  } catch (err) {
+    console.error('[meta-graph] could not check the page token', err);
+  }
+  return configured;
 }
 
 /** A short random pause. A burst of instant identical sends is what spam detection looks for. */
@@ -37,7 +76,7 @@ export async function throttle(): Promise<void> {
 }
 
 async function post(path: string, payload: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
-  const token = pageToken();
+  const token = await pageAccessToken();
   if (!token) return { ok: false, error: 'META_PAGE_ACCESS_TOKEN is not set' };
   try {
     const res = await fetch(`${GRAPH}/${path}?access_token=${encodeURIComponent(token)}`, {

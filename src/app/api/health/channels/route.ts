@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { pageAccessToken, META_PAGE_ID } from '@/lib/lia-brain/meta-graph';
 
 /**
  * Is anyone actually listening?
@@ -64,7 +65,11 @@ export async function GET(req: NextRequest) {
   const detail: Record<string, unknown> = {};
 
   /* ------------------------------------------------------------ Facebook */
-  const pageToken = process.env.META_PAGE_ACCESS_TOKEN || '';
+  // The token Lia actually uses: the Page's own, traded for if production holds
+  // a system-user token. Checking the configured one directly is what hid the
+  // problem - it is a valid key, just not the Page's.
+  const configuredToken = process.env.META_PAGE_ACCESS_TOKEN || '';
+  const pageToken = await pageAccessToken();
   if (!pageToken) {
     problems.push('Facebook: no page token is configured, so nothing can be read or sent.');
   } else {
@@ -75,6 +80,12 @@ export async function GET(req: NextRequest) {
     } else {
       const page = who.json as { id?: string; name?: string };
       detail.facebookPage = `${page.name ?? 'unknown'} (${page.id ?? '?'})`;
+      detail.facebookTokenIsPageToken = pageToken === configuredToken;
+      if (page.id !== META_PAGE_ID) {
+        problems.push(
+          `Facebook: the token answers as "${page.name ?? '?'}", not the Rene's Adventures Page, and could not be traded for the Page's token. Lia cannot reply on Messenger.`,
+        );
+      }
 
       const subs = await graph('me/subscribed_apps', pageToken);
       if (!subs.ok) {

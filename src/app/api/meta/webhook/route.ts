@@ -5,6 +5,7 @@ import { liaReply, sanitizeGuestText } from '@/lib/lia-brain';
 import { reneGuideReply } from '@/lib/lia-brain/rene-guide';
 import {
   autoreplyEnabled,
+  pageAccessToken,
   publicReplyText,
   replyToComment,
   sendDirectMessage,
@@ -106,9 +107,11 @@ function signatureValid(raw: string, header: string | null): boolean {
 async function senderName(psid: string): Promise<string | null> {
   if (!PAGE_TOKEN || !psid) return null;
   try {
+    // A guest's name can only be read with the Page's own token.
+    const token = await pageAccessToken();
     const url =
       `https://graph.facebook.com/v21.0/${encodeURIComponent(psid)}` +
-      `?fields=name,first_name,last_name&access_token=${encodeURIComponent(PAGE_TOKEN)}`;
+      `?fields=name,first_name,last_name&access_token=${encodeURIComponent(token)}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return null;
     const j = (await res.json()) as { name?: string; first_name?: string; last_name?: string };
