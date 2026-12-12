@@ -9,11 +9,9 @@ import VesselSpecs3D from '@/components/vessel/VesselSpecs3D';
 import LeadMagnet from '@/components/features/LeadMagnet';
 import SiteFooter from '@/components/layout/SiteFooter';
 import TourCards from '@/components/tours/TourCards';
-import { buildWhatsAppTourLink } from '@/lib/utils/whatsapp-link';
 
 export default function HomeClient() {
   const base = 'https://pub-39d09253e0da4d8692ce0c9eca5f1367.r2.dev';
-  const eliteCtaLink = buildWhatsAppTourLink({ tourName: 'Sunset Cruise' });
 
   return (
     <main className="min-h-screen">
@@ -64,12 +62,10 @@ export default function HomeClient() {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href={eliteCtaLink}
-                target="_blank"
-                rel="noreferrer"
+                href="/book?tour=sunset-cruise"
                 className="w-full sm:w-auto inline-flex items-center justify-center px-10 py-5 rounded-xl bg-[#d4af37] text-slate-950 font-extrabold border border-white/10 hover:brightness-110 transition"
               >
-                Message René to Book
+                Book the sunset cruise
               </a>
               <button
                 type="button"

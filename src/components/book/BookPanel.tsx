@@ -20,65 +20,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { tours } from '@/data/tours';
-import { CATALOG, quote, type PricedLine } from '@/lib/checkout-catalog';
+import { quote } from '@/lib/checkout-catalog';
+import { BOOKABLE, INCLUDED_GUESTS, MAX_GUESTS, linesFor, money, money0, type Duration } from '@/lib/bookable';
 import { getWhatsAppLink } from '@/lib/utils/whatsapp-link';
 import { sendOpsEvent } from '@/lib/analytics/ops-client';
 
-type Duration = 'half' | 'full' | 'single';
 type Step = 'tour' | 'date' | 'details' | 'guests' | 'pay' | 'sent';
 
-type Bookable = {
-  slug: string;
-  tourName: string;
-  half?: string;
-  full?: string;
-  single?: string;
-  inquiry?: boolean;
-  bbqIncludedOnFull?: boolean;
-  noBbq?: boolean;
-};
-
-const D = '–';
-const BOOKABLE: Bookable[] = [
-  { slug: 'custom-charter', tourName: "Rene's Custom Adventure", half: `Rene's Custom Adventure ${D} Half Day`, full: `Rene's Custom Adventure ${D} Full Day (BBQ Included)`, bbqIncludedOnFull: true },
-  { slug: 'reef-fishing', tourName: 'Reef Fishing', half: 'Half Day Reef Fishing', full: 'Full Day Reef Fishing' },
-  { slug: 'deep-sea-fishing', tourName: 'Deep Sea Fishing', half: 'Half Day Deep Sea Fishing', full: 'Full Day Deep Sea Fishing' },
-  { slug: 'secret-beach', tourName: 'Secret Beach', half: 'Half Day Secret Beach Escape', full: 'Full Day Secret Beach Escape' },
-  { slug: 'sunset-cruise', tourName: 'Private Sunset Cruise', single: 'Private Sunset Cruise', noBbq: true },
-  { slug: 'blue-hole', tourName: 'Blue Hole Adventure', inquiry: true, noBbq: true },
-];
-
-const INCLUDED = 4;
-const MAX_GUESTS = 8;
+const D = '\u2013';
+const INCLUDED = INCLUDED_GUESTS;
 const DEPOSIT = 100;
 const SAVE_KEY = 'ra_book_v1';
 const SAVE_DAYS = 7;
-const BBQ = `Beach BBQ Add-on (up to 4 guests)`;
-const BBQ_EXTRA = `Beach BBQ ${D} Extra Guest`;
-const SNORKEL = 'Snorkel Gear Rental';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const money0 = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-US')}`;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const pretty = (s: string) => new Date(`${s}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
 function tourInfo(slug: string) {
   return tours.find((t) => t.slug === slug);
-}
-
-function linesFor(b: Bookable, duration: Duration, guests: number, snorkel: number, bbq: boolean): PricedLine[] {
-  const name = duration === 'full' ? b.full : duration === 'half' ? b.half : b.single;
-  if (!name || !CATALOG[name]) return [];
-  const out: PricedLine[] = [{ name, quantity: 1, ...CATALOG[name] }];
-  const extra = Math.max(0, guests - INCLUDED);
-  if (extra) out.push({ name: 'Additional Guest', quantity: extra, ...CATALOG['Additional Guest'] });
-  if (bbq) {
-    out.push({ name: BBQ, quantity: 1, ...CATALOG[BBQ] });
-    if (extra) out.push({ name: BBQ_EXTRA, quantity: extra, ...CATALOG[BBQ_EXTRA] });
-  }
-  if (snorkel) out.push({ name: SNORKEL, quantity: snorkel, ...CATALOG[SNORKEL] });
-  return out;
 }
 
 type Saved = { tour: string; duration: Duration; date: string; guests: number; snorkel: number; bbq: boolean; step: Step; at: number };
@@ -158,7 +118,11 @@ export default function BookPanel() {
     } else if (valid(fromUrl)) {
       setTourSlug(fromUrl);
       const bk = BOOKABLE.find((x) => x.slug === fromUrl)!;
-      setDuration(bk.single ? 'single' : 'half');
+      const d = params.get('d');
+      setDuration(bk.single ? 'single' : d === 'full' ? 'full' : 'half');
+      const g = Number(params.get('g'));
+      if (g >= 1 && g <= MAX_GUESTS) setGuests(g);
+      if (params.get('b') === '1' && !bk.noBbq && !(bk.bbqIncludedOnFull && d === 'full')) setBbq(true);
       setStep('date');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
