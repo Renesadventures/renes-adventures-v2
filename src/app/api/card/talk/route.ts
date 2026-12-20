@@ -23,22 +23,52 @@ export function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: cors(req) });
 }
 
+/**
+ * Words the voice must say, not spell. ElevenLabs reads "BBQ" as B-B-Q and "Caye" as "kay";
+ * locals say "barbecue" and "key". Add to this list whenever the voice trips on a word.
+ */
+const SAY: Array<[RegExp, string]> = [
+  [/\bBBQ'?s?\b/gi, 'barbecue'],
+  [/\bAmbergris Caye\b/gi, 'Ambergris Key'],
+  [/\bCaye Caulker\b/gi, 'Key Caulker'],
+  [/\bcayes\b/gi, 'keys'],
+  [/\bcaye\b/gi, 'key'],
+  [/\bhrs?\b/gi, 'hours'],
+  [/\bmins?\b/gi, 'minutes'],
+  [/\bapprox\.?/gi, 'about'],
+  [/\be\.g\./gi, 'for example'],
+  [/\bWhatsApp\b/g, 'WhatsApp'],
+  [/\$\s?(\d[\d,]*)(?:\.\d+)?/g, '$1 dollars'],
+  [/(\d+)\s?%/g, '$1 percent'],
+  [/&/g, ' and '],
+  [/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*/gu, ' '],
+  [/[*_#>`~|]/g, ''],
+];
+export function speakable(text: string): string {
+  let t = text;
+  for (const [re, to] of SAY) t = t.replace(re, to);
+  return t.replace(/\s{2,}/g, ' ').trim();
+}
+
 async function speak(text: string): Promise<string | null> {
   const key = process.env.ELEVENLABS_API_KEY;
   const id = process.env.CARD_VOICE_ID;
   if (!key || !id || !text) return null;
+  // eleven_v3 sounds the most like a person talking (Eddy, 20 Dec: v2 sounded mechanical).
+  // CARD_VOICE_MODEL=eleven_multilingual_v2 switches back if v3 ever misbehaves.
+  const model = process.env.CARD_VOICE_MODEL || 'eleven_v3';
+  const settings =
+    model === 'eleven_v3'
+      ? { stability: 0.5, similarity_boost: 0.85 }
+      : { stability: 0.38, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true, speed: Number(process.env.CARD_VOICE_SPEED || '1.0') };
   try {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        text: text.slice(0, 600),
-        model_id: process.env.CARD_VOICE_MODEL || 'eleven_multilingual_v2',
-        voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.1, use_speaker_boost: true, speed: Number(process.env.CARD_VOICE_SPEED || '1.05') },
-      }),
+      body: JSON.stringify({ text: speakable(text).slice(0, 600), model_id: model, voice_settings: settings }),
     });
     if (!r.ok) {
-      console.error('[card] voice', r.status, (await r.text()).slice(0, 200));
+      console.error('[card] voice', model, r.status, (await r.text()).slice(0, 200));
       return null;
     }
     return Buffer.from(await r.arrayBuffer()).toString('base64');

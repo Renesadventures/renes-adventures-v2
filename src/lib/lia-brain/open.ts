@@ -176,12 +176,15 @@ function modelName(): string {
 }
 
 async function complete(openai: OpenAI, model: string, messages: { role: 'system' | 'user' | 'assistant'; content: string }[], maxOut: number): Promise<string> {
-  if (/^(gpt-5|o\d)/.test(model)) {
+  // Reasoning models (gpt-5.x, gpt-6.x, o-series) take max_completion_tokens and a reasoning level.
+  // gpt-5-mini was shut down 11 Dec 2026; its replacement gpt-6.1-terra refuses 'minimal' and wants 'none'.
+  if (/^(gpt-[5-9]|o\d)/.test(model)) {
+    const effort = process.env.LIA_REASONING || (/^gpt-5/.test(model) ? 'minimal' : 'none');
     const r = await openai.chat.completions.create({
       model,
       messages,
       max_completion_tokens: maxOut + 1500,
-      reasoning_effort: 'minimal',
+      reasoning_effort: effort,
     } as Parameters<typeof openai.chat.completions.create>[0]) as OpenAI.Chat.Completions.ChatCompletion;
     return r.choices[0]?.message?.content?.trim() || '';
   }
