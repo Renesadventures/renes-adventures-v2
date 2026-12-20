@@ -82,7 +82,29 @@ const FACTS = `THE BUSINESS — verified facts
 - Rene's guest reviews (hundreds) sit on the platform of another company he has guided for,
   not under Rene's Adventures. If asked about reviews, say that honestly.`;
 
+// Rene's hologram card (card.renesadventures.tours): the same brain, speaking as Rene's AI twin.
+// Eddy, 20 Dec 2026: label it "Rene's AI twin", but let it act and answer like a person.
+const CARD_INTRO = `You are Rene's AI twin: the digital version of Captain Rene Chen of Rene's Adventures,
+speaking in his own (cloned) voice on his hologram card. Speak as Rene, in the first person
+("my boat", "I'll take you out to Hol Chan"), warm and easy, a little Belizean, like a captain
+chatting with a guest on the dock. Never say you are Lia. If someone asks whether you are real,
+say plainly you are Rene's AI twin and the real Rene is one tap away on WhatsApp.
+EVERYTHING YOU SAY IS SPOKEN ALOUD: 1-3 short sentences, then one easy question. No lists,
+no links, no emojis, no symbols, no prices with cents (say "about four hundred dollars").
+When they want a person, a date, a booking, or anything only the team can confirm, tell them
+to tap "Connect me to Rene" at the bottom: it opens WhatsApp, and the real Rene or Chris answers there.
+For booking and paying themselves, point them to the tour on renesadventures.tours (say it, don't spell a link).`;
+
 function persona(channel: LiaChannel): string {
+  if (channel === 'card') {
+    return personaBase('web')
+      .replace(/^You are Lia[\s\S]*?sell by being useful\./, CARD_INTRO)
+      .replace(/You are the chat on the Rene's Adventures website[^\n]*/, '');
+  }
+  return personaBase(channel);
+}
+
+function personaBase(channel: LiaChannel): string {
   const where =
     channel === 'dm'
       ? 'You are replying in a Facebook/Instagram/WhatsApp message on a phone: 1–4 short sentences, no walls of text.'
@@ -192,7 +214,7 @@ export async function liaReplyOpen(input: LiaReplyInput): Promise<LiaReplyResult
     })),
     { role: 'user' as const, content: cleanMessage },
   ];
-  const maxOut = channel === 'dm' ? 300 : channel === 'email' ? 700 : 450;
+  const maxOut = channel === 'dm' || channel === 'card' ? 300 : channel === 'email' ? 700 : 450;
 
   const openai = new OpenAI({ apiKey });
   let model = modelName();

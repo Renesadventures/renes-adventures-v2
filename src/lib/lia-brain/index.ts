@@ -101,6 +101,7 @@ function modelName(): string {
 
 const MAX_TOKENS: Record<LiaChannel, number> = {
   web: 320,
+  card: 220,
   dm: 220,
   email: 500,
 };

@@ -30,7 +30,8 @@
  * privately, which means a bad generation can never end up under a post where
  * every other prospect can read it.
  */
-export type LiaChannel = 'web' | 'dm' | 'email';
+/** 'card' = Rene's AI twin on the hologram card (spoken aloud, Rene's cloned voice). */
+export type LiaChannel = 'web' | 'dm' | 'email' | 'card';
 
 /** Who the guest gets handed to, by name, because naming a person raises service. */
 export const TEAM = {
