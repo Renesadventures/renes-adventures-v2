@@ -7,6 +7,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import LiaChatWidget from '@/components/ai/LiaChatWidget';
 import JsonLd from '@/components/seo/JsonLd';
 import Analytics from '@/components/analytics/Analytics';
+import { Analytics as VercelAnalytics } from '@vercel/analytics/next';
 import OutboundTracker from '@/components/analytics/OutboundTracker';
 import OpsTracker from '@/components/analytics/OpsTracker';
 import TestModeBanner from '@/components/TestModeBanner';
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Measurement. Renders nothing unless the IDs are set. */}
         <TestModeBanner />
         <Analytics />
+        <VercelAnalytics />
         <OutboundTracker />
         <OpsTracker />
         <MessageReneFallback />
