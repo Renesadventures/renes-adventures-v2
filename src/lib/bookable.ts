@@ -36,6 +36,38 @@ export const BBQ = `Beach BBQ Add-on (up to 4 guests)`;
 export const BBQ_EXTRA = `Beach BBQ ${D} Extra Guest`;
 export const SNORKEL = 'Snorkel Gear Rental';
 
+/** Add-ons picked on the custom charter page, carried to /book as ?x=hat-standard:2,... */
+export const EXTRAS: Record<string, string> = {
+  'bbq-extra-guest': BBQ_EXTRA,
+  'tshirt-adult': `T-Shirt ${D} Adult (S/M/L/XL)`,
+  'tshirt-xxl': `T-Shirt ${D} XXL / XXXL`,
+  'tshirt-youth': `T-Shirt ${D} Youth (S/M/L)`,
+  'hat-standard': `Snapback Hat ${D} Standard`,
+  'hat-leather': `Snapback Hat ${D} Leather Patch`,
+};
+export type Extras = Record<string, number>;
+
+export function parseExtras(v: string | null): Extras {
+  const out: Extras = {};
+  for (const part of (v || '').split(',')) {
+    const [id, n] = part.split(':');
+    const qty = Math.floor(Number(n));
+    if (id in EXTRAS && qty >= 1) out[id] = Math.min(qty, 50);
+  }
+  return out;
+}
+
+/** Same rule as checkout: BBQ plates for extra guests are never fewer than the extra guests. */
+export function extraLines(extras: Extras, guests: number, base: PricedLine[]): PricedLine[] {
+  return Object.entries(extras)
+    .filter(([id, n]) => n > 0 && CATALOG[EXTRAS[id]] && !base.some((l) => l.name === EXTRAS[id]))
+    .map(([id, n]) => ({
+      name: EXTRAS[id],
+      quantity: id === 'bbq-extra-guest' ? Math.max(n, guests - INCLUDED_GUESTS) : n,
+      ...CATALOG[EXTRAS[id]],
+    }));
+}
+
 export function bookable(slug: string): Bookable | undefined {
   return BOOKABLE.find((b) => b.slug === slug);
 }

@@ -91,12 +91,8 @@ export default function SiteNav() {
             <button
               type="button"
               onClick={() => {
-                const el = document.getElementById('booking-engine');
-                if (el) {
-                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  return;
-                }
-                window.location.href = '/tours/custom-charter#booking-engine';
+                const trip = window.location.pathname.match(/^\/tours\/([a-z-]+)\/?$/)?.[1];
+                window.location.href = trip ? `/book?tour=${trip}` : '/book';
               }}
               className="inline-flex items-center justify-center rounded-full bg-[#d4af37] text-slate-950 font-extrabold px-5 py-2 border border-white/10 hover:brightness-110 transition"
             >

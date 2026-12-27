@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import CheckoutContactModal, { type CheckoutContact } from '@/components/booking/CheckoutContactModal';
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -348,33 +347,22 @@ export default function CustomCharterPage() {
   const onOpenWhatsApp = () => window.open(buildWhatsAppTourLink({ tourName: 'Custom Charter' }), '_blank', 'noopener,noreferrer');
   const onOpenWhatsAppLargeGroup = () => window.open(getWhatsAppLink('Hi René,\n\nCan you help arrange a boat or additional boats for our group? Our headcount and preferred date are:\n\nThank you!'), '_blank', 'noopener,noreferrer');
 
-  function buildLineItems() {
-    const items: { price_data: { currency: string; product_data: { name: string }; unit_amount: number }; quantity: number }[] = [];
-    items.push({ price_data: { currency: 'usd', product_data: { name: `Rene's Custom Adventure – ${isFullDay ? 'Full Day (BBQ Included)' : 'Half Day'}` }, unit_amount: (isFullDay ? 600 : 400) * 100 }, quantity: 1 });
-    const extra = Math.max(0, guestCount - includedGuests);
-    if (extra > 0) items.push({ price_data: { currency: 'usd', product_data: { name: 'Additional Guest' }, unit_amount: 75 * 100 }, quantity: extra });
-    ADDONS.forEach((addon) => { const qty = addOnQty[addon.id]; if (qty > 0) items.push({ price_data: { currency: 'usd', product_data: { name: addon.label }, unit_amount: addon.price * 100 }, quantity: qty }); });
-    return items;
-  }
-
+  // Every Book button here goes to the booking page and carries the choices along.
   const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  // Step 1: who is coming (so René can reach them even if they don't finish paying).
   function handleCheckout() {
-    setCheckoutError(null);
-    setContactOpen(true);
-  }
-  // Step 2: the secure payment page.
-  async function submitCheckout(contact: CheckoutContact) {
     setCheckoutLoading(true);
-    setCheckoutError(null);
-    try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lineItems: buildLineItems(), guestCount, duration: isFullDay ? 'Full Day' : 'Half Day', tourName: "Rene's Custom Adventure", contact }) });
-      const data = await res.json();
-      if (data.url) { window.location.href = data.url; } else { setCheckoutError(data.error ?? 'Checkout failed. Please try again.'); }
-    } catch { setCheckoutError('Network error — please try again.'); } finally { setCheckoutLoading(false); }
+    const q = new URLSearchParams({ tour: 'custom-charter', d: duration, g: String(guestCount) });
+    if (addOnQty['snorkel-gear'] > 0) q.set('s', String(addOnQty['snorkel-gear']));
+    const extras = ADDONS.filter((a) => a.id !== 'snorkel-gear' && addOnQty[a.id] > 0).map((a) => `${a.id}:${addOnQty[a.id]}`);
+    if (extras.length) q.set('x', extras.join(','));
+    window.location.href = `/book?${q.toString()}`;
   }
+  // Coming back with the browser's Back button must not leave the buttons greyed out.
+  useEffect(() => {
+    const reset = () => setCheckoutLoading(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
@@ -397,18 +385,6 @@ export default function CustomCharterPage() {
       </nav>
 
       <main className="min-h-screen bg-gradient-to-b from-[#F0FDFF] via-white to-[#FFF7ED] text-slate-900 pb-24">
-        <CheckoutContactModal
-          open={contactOpen}
-          summary={`René's Custom Adventure · ${isFullDay ? 'Full Day' : 'Half Day'} · ${guestCount} guest${guestCount === 1 ? '' : 's'}`}
-          totalLabel={formatMoney(liveTotal)}
-          cardFeeLabel={formatMoney(serviceFee)}
-          noCardTotalLabel={formatMoney(liveTotal - serviceFee)}
-          busy={checkoutLoading}
-          error={checkoutError}
-          onClose={() => setContactOpen(false)}
-          onSubmit={submitCheckout}
-        />
-
         {/* ── HERO ── */}
         <section id="overview" className="relative">
           <div className="absolute inset-0">

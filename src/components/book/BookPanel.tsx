@@ -21,7 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { tours } from '@/data/tours';
 import { quote } from '@/lib/checkout-catalog';
-import { BOOKABLE, INCLUDED_GUESTS, MAX_GUESTS, linesFor, money, money0, type Duration } from '@/lib/bookable';
+import { BOOKABLE, EXTRAS, INCLUDED_GUESTS, MAX_GUESTS, extraLines, linesFor, money, money0, parseExtras, type Duration, type Extras } from '@/lib/bookable';
 import { getWhatsAppLink } from '@/lib/utils/whatsapp-link';
 import { sendOpsEvent } from '@/lib/analytics/ops-client';
 
@@ -41,7 +41,7 @@ function tourInfo(slug: string) {
   return tours.find((t) => t.slug === slug);
 }
 
-type Saved = { tour: string; duration: Duration; date: string; guests: number; snorkel: number; bbq: boolean; step: Step; at: number };
+type Saved = { tour: string; duration: Duration; date: string; guests: number; snorkel: number; bbq: boolean; extras?: Extras; step: Step; at: number };
 
 function readSaved(): Saved | null {
   try {
@@ -62,6 +62,7 @@ export default function BookPanel() {
   const [guests, setGuests] = useState(2);
   const [snorkel, setSnorkel] = useState(0);
   const [bbq, setBbq] = useState(false);
+  const [extras, setExtras] = useState<Extras>({});
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -105,13 +106,15 @@ export default function BookPanel() {
     const fromUrl = params.get('tour') || '';
     const saved = readSaved();
     const valid = (s: string) => BOOKABLE.some((x) => x.slug === s);
-    if (saved && valid(saved.tour) && (!fromUrl || fromUrl === saved.tour)) {
+    // A link that says the trip length carries fresh choices, so it wins over older saved ones.
+    if (saved && valid(saved.tour) && (!fromUrl || (fromUrl === saved.tour && !params.get('d')))) {
       setTourSlug(saved.tour);
       setDuration(saved.duration);
       setDate(saved.date);
       setGuests(saved.guests);
       setSnorkel(saved.snorkel);
       setBbq(saved.bbq);
+      setExtras(saved.extras || {});
       // Contact details are never stored, so anything past "date" restarts at details.
       setStep(saved.step === 'tour' || saved.step === 'date' ? saved.step : saved.date ? 'details' : 'date');
       setResumed(true);
@@ -125,6 +128,7 @@ export default function BookPanel() {
       const sn = Number(params.get('s'));
       if (sn >= 1) setSnorkel(Math.min(sn, g >= 1 && g <= MAX_GUESTS ? g : INCLUDED_GUESTS));
       if (params.get('b') === '1' && !bk.noBbq && !(bk.bbqIncludedOnFull && d === 'full')) setBbq(true);
+      setExtras(parseExtras(params.get('x')));
       setStep('date');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,12 +138,12 @@ export default function BookPanel() {
   useEffect(() => {
     if (!tourSlug || step === 'sent') return;
     try {
-      const s: Saved = { tour: tourSlug, duration, date, guests, snorkel, bbq, step, at: Date.now() };
+      const s: Saved = { tour: tourSlug, duration, date, guests, snorkel, bbq, extras, step, at: Date.now() };
       localStorage.setItem(SAVE_KEY, JSON.stringify(s));
     } catch {
       /* private mode */
     }
-  }, [tourSlug, duration, date, guests, snorkel, bbq, step]);
+  }, [tourSlug, duration, date, guests, snorkel, bbq, extras, step]);
 
   // Each step starts at the top of the page, not wherever the last one was scrolled to.
   useEffect(() => {
@@ -147,7 +151,11 @@ export default function BookPanel() {
   }, [step]);
 
   // ---- money --------------------------------------------------------------
-  const lines = useMemo(() => (b && !b.inquiry ? linesFor(b, duration, guests, snorkel, bbq) : []), [b, duration, guests, snorkel, bbq]);
+  const lines = useMemo(() => {
+    if (!b || b.inquiry) return [];
+    const base = linesFor(b, duration, guests, snorkel, bbq);
+    return base.length ? [...base, ...extraLines(extras, guests, base)] : base;
+  }, [b, duration, guests, snorkel, bbq, extras]);
   const q = useMemo(() => quote(lines), [lines]);
   const fromPrice = useCallback((d: Duration) => (b ? quote(linesFor(b, d, INCLUDED, 0, false)).total : 0), [b]);
   const daysOut = date ? (Date.parse(`${date}T12:00:00Z`) - Date.now()) / 86400_000 : 99;
@@ -206,6 +214,7 @@ export default function BookPanel() {
     setTourSlug(slug);
     setDuration(bk.single ? 'single' : 'half');
     setBbq(false);
+    setExtras({});
     setStep('date');
     setResumed(false);
   }
@@ -431,6 +440,15 @@ export default function BookPanel() {
                 <input type="checkbox" className="h-5 w-5" checked={bbq} onChange={(e) => setBbq(e.target.checked)} />
               </label>
             )}
+            {extraLines(extras, guests, []).map((l) => {
+              const id = Object.keys(EXTRAS).find((k) => EXTRAS[k] === l.name)!;
+              return (
+                <div key={id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                  <div><div className="font-semibold">{l.name}</div><div className="text-sm text-slate-600">{money0(l.amount)} each</div></div>
+                  <Stepper value={l.quantity} min={0} max={50} onChange={(n) => setExtras((x) => ({ ...x, [id]: id === 'bbq-extra-guest' && n < guests - INCLUDED ? 0 : n }))} />
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
