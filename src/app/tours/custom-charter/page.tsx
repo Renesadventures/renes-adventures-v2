@@ -57,7 +57,7 @@ type Activity = {
   gallery: string[];
 };
 
-// Beach BBQ removed — included in Full Day $675
+// Beach BBQ removed — included in Full Day $600
 type AddOnId =
   | 'bbq-extra-guest'
   | 'snorkel-gear'
@@ -274,7 +274,7 @@ export default function CustomCharterPage() {
 
   const includedGuests = tour?.includedGuests ?? 4;
   const baseHalfDay = tour?.price ?? 400;
-  const baseFullDay = tour?.priceFullDay ?? 675;
+  const baseFullDay = tour?.priceFullDay ?? 600;
 
   const [duration, setDuration] = useState<'half' | 'full'>('half');
   const [guestCount, setGuestCount] = useState(4);
@@ -313,7 +313,7 @@ export default function CustomCharterPage() {
   const paceLabel = useMemo(() => estimatePace(totalActivityMinutes, activityCount), [activityCount, totalActivityMinutes]);
 
   const isFullDay = duration === 'full';
-  const basePrice = useMemo(() => (isFullDay ? 675 : 400), [isFullDay]);
+  const basePrice = useMemo(() => (isFullDay ? 600 : 400), [isFullDay]);
   const extraGuests = useMemo(() => Math.max(0, guestCount - includedGuests) * 75, [guestCount, includedGuests]);
   const addOnsTotal = useMemo(() => ADDONS.reduce((s, a) => s + a.price * addOnQty[a.id], 0), [addOnQty]);
   const subtotal = useMemo(() => basePrice + extraGuests + addOnsTotal, [addOnsTotal, basePrice, extraGuests]);
@@ -350,7 +350,7 @@ export default function CustomCharterPage() {
 
   function buildLineItems() {
     const items: { price_data: { currency: string; product_data: { name: string }; unit_amount: number }; quantity: number }[] = [];
-    items.push({ price_data: { currency: 'usd', product_data: { name: `Rene's Custom Adventure – ${isFullDay ? 'Full Day (BBQ Included)' : 'Half Day'}` }, unit_amount: (isFullDay ? 675 : 400) * 100 }, quantity: 1 });
+    items.push({ price_data: { currency: 'usd', product_data: { name: `Rene's Custom Adventure – ${isFullDay ? 'Full Day (BBQ Included)' : 'Half Day'}` }, unit_amount: (isFullDay ? 600 : 400) * 100 }, quantity: 1 });
     const extra = Math.max(0, guestCount - includedGuests);
     if (extra > 0) items.push({ price_data: { currency: 'usd', product_data: { name: 'Additional Guest' }, unit_amount: 75 * 100 }, quantity: extra });
     ADDONS.forEach((addon) => { const qty = addOnQty[addon.id]; if (qty > 0) items.push({ price_data: { currency: 'usd', product_data: { name: addon.label }, unit_amount: addon.price * 100 }, quantity: qty }); });
