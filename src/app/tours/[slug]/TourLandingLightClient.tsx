@@ -54,7 +54,8 @@ type AddOnUiItem = {
 };
 
 function formatMoney(amount: number) {
-  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 0 })}`;
+  const d = Number.isInteger(amount) ? 0 : 2;
+  return `$${amount.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 }
 
 function clamp(n: number, min: number, max: number) {
@@ -585,6 +586,7 @@ type TourLandingContextValue = {
   extraPassengerPrice: number;
   addOnsTotal: number;
   subtotal: number;
+  fuel: number;
   tax: number;
   serviceFee: number;
   estimatedTotal: number;
@@ -733,9 +735,13 @@ export function TourLandingLightProvider({
   const addOnsTotal = standardAddOnsTotal + bbqCost;
   const subtotal = basePrice + extraPassengerPrice + standardAddOnsTotal + bbqCost;
 
-  const tax = Math.round(subtotal * 0.125);
-  const serviceFee = Math.round(subtotal * 0.06);
-  const estimatedTotal = subtotal + tax + serviceFee;
+  // Same maths as checkout (quote() in checkout-catalog.ts): 10% fuel on the
+  // boat only, 12.5% tax on everything plus fuel, 6% card fee on top.
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const fuel = cents((basePrice + extraPassengerPrice) * 0.1);
+  const tax = cents((subtotal + fuel) * 0.125);
+  const serviceFee = cents((subtotal + fuel + tax) * 0.06);
+  const estimatedTotal = subtotal + fuel + tax + serviceFee;
 
   const value: TourLandingContextValue = {
     tour,
@@ -758,6 +764,7 @@ export function TourLandingLightProvider({
     addOnsTotal,
     subtotal,
     tax,
+    fuel,
     serviceFee,
     estimatedTotal,
     stickyVisible,
@@ -783,6 +790,7 @@ export function TourPricingPanel() {
     subtotal,
     tax,
     serviceFee,
+    fuel,
   } = useTourLanding();
 
   const hasBothDurations = tour.hasHalfDay && tour.hasFullDay;
@@ -790,14 +798,19 @@ export function TourPricingPanel() {
   const basePrice = isFullDay && tour.hasFullDay ? (tour.fullDayPrice ?? tour.price) : tour.price;
   const checkoutLabel = `${tour.title}${hasBothDurations ? ` – ${isFullDay ? 'Full Day' : 'Half Day'}` : ''}`;
 
+  const [extrasOpen, setShowExtras] = useState(false);
+  const showExtras = extrasOpen || (qtyById['snorkel-gear'] ?? 0) > 0;
   const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const handleCheckout = async () => {
-    try {
-      setCheckoutLoading(true);
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    } finally {
-      setCheckoutLoading(false);
-    }
+  // Book it themselves: carry the trip, length, guests and BBQ into /book,
+  // where they pick a date and pay the $100 deposit. WhatsApp stays as the
+  // second option below, never the main button.
+  const handleCheckout = () => {
+    setCheckoutLoading(true);
+    const q = new URLSearchParams({ tour: tour.slug, d: isFullDay ? 'full' : 'half', g: String(guests) });
+    if (bbqOn) q.set('b', '1');
+    const snorkelQty = qtyById['snorkel-gear'] ?? 0;
+    if (snorkelQty > 0) q.set('s', String(snorkelQty));
+    window.location.href = `/book?${q.toString()}`;
   };
 
   const incrementAddon = (item: AddOnUiItem) => {
@@ -906,8 +919,20 @@ export function TourPricingPanel() {
         </div>
       )}
 
-      {uiAddOns
-        .filter((a) => a.id !== 'beach-bbq')
+      {!showExtras && (
+        <button
+          type="button"
+          onClick={() => setShowExtras(true)}
+          className="mt-2 w-full text-left text-sm text-amber-300 hover:text-amber-200"
+        >
+          + Add snorkel gear
+        </button>
+      )}
+
+      {/* Only extras the booking page can actually charge for. Shirts, hats and the
+          Hol Chan fee were never payable online (this button used to open WhatsApp). */}
+      {showExtras && uiAddOns
+        .filter((a) => a.id === 'snorkel-gear')
         .map((a) => {
           const qty = qtyById[a.id] ?? 0;
           return (
@@ -968,11 +993,15 @@ export function TourPricingPanel() {
           <span>{formatMoney(subtotal)}</span>
         </div>
         <div className="flex justify-between text-sm text-white/60">
+          <span>Fuel (10% of the boat)</span>
+          <span>{formatMoney(fuel)}</span>
+        </div>
+        <div className="flex justify-between text-sm text-white/60">
           <span>Tax (12.5%)</span>
           <span>{formatMoney(tax)}</span>
         </div>
         <div className="flex justify-between text-sm text-white/60">
-          <span>Service Fee (6%)</span>
+          <span>Card fee (6%, cash/Venmo skip)</span>
           <span>{formatMoney(serviceFee)}</span>
         </div>
       </div>
@@ -986,7 +1015,7 @@ export function TourPricingPanel() {
         {checkoutLoading ? (
           <span className="animate-spin w-4 h-4 border-2 border-black border-t-transparent rounded-full" />
         ) : (
-          <>Message Rene to Book</>
+          <>Book now: pick your date</>
         )}
       </button>
 
@@ -999,7 +1028,7 @@ export function TourPricingPanel() {
           honest enquiry. Restore the payment wording only when this page can
           actually take a card.
         */}
-        {['Straight to Rene, not a call centre', 'Licensed and insured — see our Safety page', 'No deposit to ask a question'].map((t) => (
+        {['$100 deposit holds your date', 'Free date change up to 48 hours before', 'Licensed and insured — see our Safety page'].map((t) => (
           <div key={t} className="flex items-center gap-2 text-xs text-white/40">
             <span className="text-emerald-400">✓</span>
             {t}
@@ -1108,7 +1137,7 @@ function AddOnCard({ item }: { item: AddOnUiItem }) {
 }
 
 export function TourAddOnsPanel() {
-  const { tour, day, uiAddOns, qtyById, setQtyFor, guests, bbqOn, bbqCost, basePrice, extraPassengerPrice, addOnsTotal, subtotal, tax, serviceFee, estimatedTotal } = useTourLanding();
+  const { tour, day, uiAddOns, qtyById, setQtyFor, guests, bbqOn, bbqCost, basePrice, extraPassengerPrice, addOnsTotal, subtotal, fuel, tax, serviceFee, estimatedTotal } = useTourLanding();
 
   const bbqAddon = uiAddOns.find((a) => a.id === 'beach-bbq');
   const bbqAllowedByTour = tour.slug === 'secret-beach' || tour.slug === 'deep-sea-fishing';
@@ -1231,11 +1260,15 @@ export function TourAddOnsPanel() {
             <span className="font-extrabold text-slate-900">{formatMoney(estimatedTotal)}</span>
           </div>
           <div className="flex items-center justify-between">
+            <span className="text-slate-700">Fuel (10% of the boat)</span>
+            <span className="font-extrabold text-slate-900">{formatMoney(fuel)}</span>
+          </div>
+          <div className="flex items-center justify-between">
             <span className="text-slate-700">Tax (12.5%)</span>
             <span className="font-extrabold text-slate-900">{formatMoney(tax)}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-700">Service fee (6%)</span>
+            <span className="text-slate-700">Card fee (6%, cash/Venmo skip)</span>
             <span className="font-extrabold text-slate-900">{formatMoney(serviceFee)}</span>
           </div>
         </div>
@@ -1258,6 +1291,7 @@ export function TourOrderSummaryPanel() {
     basePrice,
     extraPassengerPrice,
     subtotal,
+    fuel,
     tax,
     serviceFee,
     estimatedTotal,
@@ -1433,11 +1467,15 @@ export function TourOrderSummaryPanel() {
               <span className="font-extrabold text-slate-900">{formatMoney(subtotal)}</span>
             </div>
             <div className="mt-2 flex items-center justify-between">
+              <span className="text-slate-700">Fuel (10% of the boat)</span>
+              <span className="font-extrabold text-slate-900">{formatMoney(fuel)}</span>
+            </div>
+            <div className="mt-2 flex items-center justify-between">
               <span className="text-slate-700">Tax (12.5%)</span>
               <span className="font-extrabold text-slate-900">{formatMoney(tax)}</span>
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-slate-700">Service Fee (6%)</span>
+              <span className="text-slate-700">Card fee (6%, cash/Venmo skip)</span>
               <span className="font-extrabold text-slate-900">{formatMoney(serviceFee)}</span>
             </div>
             <div className="mt-3 flex items-center justify-between">
@@ -1557,7 +1595,7 @@ export function TourStickyBookingBar() {
             </div>
             <div className="flex items-center gap-3">
               <Link
-                href="/checkout"
+                href="/book"
                 className="h-12 px-5 rounded-2xl border border-slate-200 bg-white text-slate-900 font-extrabold hover:bg-slate-50 transition flex items-center justify-center"
               >
                 Checkout

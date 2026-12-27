@@ -498,7 +498,7 @@ export function WeatherOpportunitySection() {
                       <div className="mt-2 text-sm text-white/85 leading-relaxed">{captainAdvice}</div>
 
                       <Link
-                        href="/checkout"
+                        href="/book"
                         className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-semibold text-black hover:bg-[#e3c65d] transition"
                       >
                         SECURE THIS WINDOW

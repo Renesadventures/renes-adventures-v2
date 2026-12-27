@@ -19,13 +19,18 @@ export const runtime = 'nodejs';
  * and keep their goodwill than show them a 500.
  */
 
-const RequestSchema = z.object({
-  phone: z.string().min(8).max(32),
-  name: z.string().min(1).max(120).optional(),
-  email: z.string().email().max(180).optional(),
-  source: z.string().min(1).max(80).optional(),
-  offer: z.string().min(1).max(120).optional(),
-});
+// An email OR a phone number is enough (the "leaving so fast?" card asks for email only).
+const RequestSchema = z
+  .object({
+    phone: z.string().min(8).max(32).optional(),
+    name: z.string().min(1).max(120).optional(),
+    email: z.string().email().max(180).optional(),
+    source: z.string().min(1).max(80).optional(),
+    offer: z.string().min(1).max(160).optional(),
+    page: z.string().max(200).optional(),
+    marketingOk: z.boolean().optional(),
+  })
+  .refine((v) => !!v.phone || !!v.email, { message: 'An email or a phone number is needed.' });
 
 export async function POST(req: NextRequest) {
   let json: unknown;
@@ -40,16 +45,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid payload.' }, { status: 400 });
   }
 
-  const { phone, name, email, source, offer } = parsed.data;
+  const { phone, name, email, source, offer, page, marketingOk } = parsed.data;
 
   // 1. Lia Desk — the system of record.
   const lead = await createLead({
     eventKind: 'guide_request',
-    name: name || phone,
+    name: name || email || phone || 'Guide request',
     phone,
     email,
     interest: offer || 'Lead magnet',
-    message: offer ? `Requested: ${offer}` : 'Submitted the phone capture form.',
+    message:
+      (offer ? `Requested: ${offer}` : 'Submitted the guide capture form.') +
+      (page ? ` (was reading ${page})` : '') +
+      (marketingOk ? ' Ticked: send tips and offers.' : ' Did not opt in to offers: send only what was asked for.'),
     source: 'Website',
     extra: { formSource: source, offer },
   });

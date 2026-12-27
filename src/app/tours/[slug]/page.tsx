@@ -740,7 +740,7 @@ export default async function TourPage({ params }: { params: Promise<{ slug: str
           </div>
 
           <div className="lg:col-span-4">
-            <div className="hidden lg:block sticky top-24">
+            <div className="hidden lg:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-3xl">
               <div id="tour-pricing-slot" />
             </div>
           </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createLead } from '@/lib/liadesk';
 import { CATALOG, quote, type PricedLine } from '@/lib/checkout-catalog';
+import { isDateFree } from '@/lib/availability';
 
 /**
  * POST /api/checkout
@@ -105,6 +106,15 @@ export async function POST(req: NextRequest) {
   const tourName = clean(body.tourName, 120) || 'Booking';
   const isTrip = lines.some((l) => l.boat);
 
+  // One boat, one group a day: check the day again right before taking money.
+  // null = the Desk could not be reached; the booking goes through and René confirms.
+  if (isTrip && tripDate) {
+    const free = await isDateFree(tripDate);
+    if (free === false) {
+      return NextResponse.json({ error: 'Sorry, that day was just booked. Please pick another date.', taken: true }, { status: 409 });
+    }
+  }
+
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((l) => ({
     price_data: { currency: 'usd', product_data: { name: l.name }, unit_amount: l.amount },
     quantity: l.quantity,
@@ -133,6 +143,19 @@ export async function POST(req: NextRequest) {
     : {};
   const stripe = new Stripe(stripeSecretKey, { apiVersion: '2026-01-28.clover' });
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.renesadventures.tours';
+
+  // Preview copy: the live Stripe key is shared with it, so a test here would be a
+  // real charge. Stop before Stripe and show what would have happened instead.
+  if (process.env.VERCEL_ENV === 'preview' && stripeSecretKey.startsWith('sk_live')) {
+    const qs = new URLSearchParams({
+      tour: tourName,
+      date: tripDate || '',
+      today: money(useDeposit ? DEPOSIT : q.total),
+      total: money(q.total),
+      deposit: useDeposit ? '1' : '0',
+    });
+    return NextResponse.json({ url: `/book/preview-paid?${qs.toString()}` });
+  }
 
   try {
     const session = await stripe.checkout.sessions.create({

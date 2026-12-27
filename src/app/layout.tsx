@@ -12,6 +12,8 @@ import OutboundTracker from '@/components/analytics/OutboundTracker';
 import OpsTracker from '@/components/analytics/OpsTracker';
 import TestModeBanner from '@/components/TestModeBanner';
 import MessageReneFallback from '@/components/contact/MessageReneFallback';
+import LeavingCard from '@/components/capture/LeavingCard';
+import ResumeBar from '@/components/capture/ResumeBar';
 import { socialSameAs } from '@/data/social';
 import './globals.css';
 
@@ -81,6 +83,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className='mx-auto w-full max-w-screen-2xl'>{children}</div>
           <SiteFooter />
           <LiaChatWidget />
+          <LeavingCard />
+          <ResumeBar />
         </AppSoundShell>
       </body>
     </html>

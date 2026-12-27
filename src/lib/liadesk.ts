@@ -105,11 +105,23 @@ export interface LeadResult {
   error?: string;
 }
 
+/**
+ * The preview copy of the site (Vercel "preview") shares the real Desk key, so a
+ * test booking there would create a real lead and ring everyone's phone. On a
+ * preview, reads still work (the calendar needs them) and every write is skipped.
+ */
+const PREVIEW = process.env.VERCEL_ENV === 'preview';
+const READ_METHODS = new Set(['search_read', 'read', 'search', 'search_count', 'fields_get', 'name_search', 'read_group']);
+
 async function rpc(
   service: string,
   method: string,
   args: unknown[],
 ): Promise<unknown> {
+  if (PREVIEW && service === 'object' && method === 'execute_kw' && !READ_METHODS.has(String(args[4]))) {
+    console.warn('[liadesk] preview copy: skipped a write to the Desk', args[3], args[4]);
+    return String(args[4]) === 'create' ? 0 : true;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -267,6 +279,8 @@ function isIsoDate(s?: string): s is string {
  * down.
  */
 export async function createLead(input: LeadInput): Promise<LeadResult> {
+  // Preview copy: pretend it worked so the page behaves normally, but write nothing.
+  if (PREVIEW) return { ok: true, leadId: 0 };
   if (!ODOO_KEY) {
     return { ok: false, error: 'LIADESK_API_KEY is not set' };
   }
@@ -514,6 +528,7 @@ export interface OpsEventInput {
 
 /** Record one business activity in Lia Desk. Never throws. */
 export async function logOpsEvent(ev: OpsEventInput): Promise<{ ok: boolean; id?: number; error?: string }> {
+  if (PREVIEW) return { ok: true };
   if (!ODOO_KEY) return { ok: false, error: 'LIADESK_API_KEY is not set' };
   try {
     const a = ev.attribution;
