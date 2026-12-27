@@ -2,7 +2,7 @@
  * What the server is willing to charge for.
  *
  * The browser used to send its own prices to Stripe, which meant anyone could
- * edit a request and book a $675 day for $1. Now the browser only says WHAT
+ * edit a request and book a $600 day for $1. Now the browser only says WHAT
  * and HOW MANY; the price comes from this list.
  *
  * To change a price: change it here AND on the page that shows it
@@ -19,7 +19,7 @@ export interface CatalogItem {
 
 export const CATALOG: Record<string, CatalogItem> = {
   "Rene's Custom Adventure – Half Day": { amount: 40000, boat: true },
-  "Rene's Custom Adventure – Full Day (BBQ Included)": { amount: 67500, boat: true },  // Price sheet 27 Nov 2026 (Chris). Quoted from Rene's Desk; base covers up to 4 guests.
+  "Rene's Custom Adventure – Full Day (BBQ Included)": { amount: 60000, boat: true },  // Price sheet 27 Nov 2026 (Chris). Quoted from Rene's Desk; base covers up to 4 guests.
   "Half Day Reef Fishing": { amount: 40000, boat: true },
   "Full Day Reef Fishing": { amount: 60000, boat: true },
   "Half Day Deep Sea Fishing": { amount: 60000, boat: true },

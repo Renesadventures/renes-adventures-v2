@@ -400,7 +400,7 @@ export default function AdventureGrid() {
 
                     <div>
 
-                      <div className="text-4xl font-extrabold tracking-tight text-slate-950">$675</div>
+                      <div className="text-4xl font-extrabold tracking-tight text-slate-950">$600</div>
 
                       <div className="mt-1 text-sm text-slate-700">
 

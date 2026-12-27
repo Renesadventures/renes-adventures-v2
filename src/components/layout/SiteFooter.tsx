@@ -90,7 +90,7 @@ export default function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-baseline justify-between gap-4">
                 <span className="text-white/80">Rene&apos;s Custom Adventure</span>
-                <span className="text-white/60 whitespace-nowrap">$400&ndash;$675</span>
+                <span className="text-white/60 whitespace-nowrap">$400&ndash;$600</span>
               </li>
               <li className="flex items-baseline justify-between gap-4">
                 <span className="text-white/80">Deep Sea Fishing</span>
