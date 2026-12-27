@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createLead } from '@/lib/liadesk';
 import { CATALOG, quote, type PricedLine } from '@/lib/checkout-catalog';
-import { isDateFree } from '@/lib/availability';
+import { isDateFree, EXTRA_BOATS } from '@/lib/availability';
 
 /**
  * POST /api/checkout
@@ -106,11 +106,14 @@ export async function POST(req: NextRequest) {
   const tourName = clean(body.tourName, 120) || 'Booking';
   const isTrip = lines.some((l) => l.boat);
 
-  // One boat, one group a day: check the day again right before taking money.
+  // Is there already a trip that day? With EXTRA_BOATS on, the booking goes through
+  // and the Desk lead says another boat is needed; with it off, the day is closed.
   // null = the Desk could not be reached; the booking goes through and René confirms.
+  let needsAnotherBoat = false;
   if (isTrip && tripDate) {
     const free = await isDateFree(tripDate);
-    if (free === false) {
+    needsAnotherBoat = free === false;
+    if (needsAnotherBoat && !EXTRA_BOATS) {
       return NextResponse.json({ error: 'Sorry, that day was just booked. Please pick another date.', taken: true }, { status: 409 });
     }
   }
@@ -192,7 +195,7 @@ export async function POST(req: NextRequest) {
         email,
         phone,
         interest: tourName,
-        message: `Sent to payment on the website: ${tourName}${duration && duration !== 'N/A' ? `, ${duration}` : ''}, ${guestCount} guest(s). Total quoted $${(q.total / 100).toFixed(2)}.`,
+        message: `Sent to payment on the website: ${tourName}${duration && duration !== 'N/A' ? `, ${duration}` : ''}, ${guestCount} guest(s). Total quoted $${(q.total / 100).toFixed(2)}.${needsAnotherBoat ? ' ANOTHER BOAT NEEDED: there is already a trip on this date.' : ''}`,
         source: 'Website',
         tripDate,
         guests: guestCount,
@@ -206,6 +209,7 @@ export async function POST(req: NextRequest) {
           fuel: `$${(q.fuel / 100).toFixed(2)}`,
           tax: `$${(q.tax / 100).toFixed(2)}`,
           cardFee: `$${(q.cardFee / 100).toFixed(2)}`,
+          ...(needsAnotherBoat ? { 'Another boat needed': 'yes - this date already has a trip' } : {}),
           'OK to send offers': marketingOk ? 'yes' : 'no',
           status: 'sent to payment - not yet paid',
         },

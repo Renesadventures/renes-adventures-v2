@@ -337,7 +337,7 @@ export default function BookPanel() {
       {step === 'tour' && (
         <section>
           <h1 className="text-3xl font-extrabold tracking-tight">Book your day on the boat</h1>
-          <p className="mt-2 text-slate-600">Your day. Your boat. Your adventure. One boat, one group a day: yours.</p>
+          <p className="mt-2 text-slate-600">Your day. Your boat. Your adventure. Every trip is private: only your group on board.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {BOOKABLE.map((x) => {
               const t = tourInfo(x.slug);
@@ -466,7 +466,7 @@ export default function BookPanel() {
           <ul className="mt-4 space-y-2 text-sm text-slate-700">
             <li>✓ Free to move your date up to 48 hours before your trip. Within 48 hours, payments are non-refundable.</li>
             <li>✓ If the captain calls off a day for weather, your day moves to another date. It is never lost.</li>
-            <li>✓ Private: one boat, one group a day. Insured with Insurance Corporation of Belize; boat SPR-0760. <a href="/safety" className="underline">See the papers</a></li>
+            <li>✓ Private: only your group on board. Our own boat, SPR-0760, is insured with Insurance Corporation of Belize. <a href="/safety" className="underline">See the papers</a></li>
           </ul>
         </section>
       )}
@@ -594,7 +594,7 @@ function Calendar({ today, booked, value, onPick }: { today: string; booked: str
         })}
       </div>
       <div className="mt-3 flex gap-4 text-xs text-slate-500">
-        <span><span className="mr-1 inline-block h-3 w-3 rounded bg-slate-100 align-middle" />Booked</span>
+        {booked.length > 0 && <span><span className="mr-1 inline-block h-3 w-3 rounded bg-slate-100 align-middle" />Booked</span>}
         <span><span className="mr-1 inline-block h-3 w-3 rounded bg-[#0FB5BA] align-middle" />Your day</span>
       </div>
     </div>

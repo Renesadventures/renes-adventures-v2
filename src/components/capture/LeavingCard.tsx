@@ -34,7 +34,7 @@ type Topic = { topic: string; facts: [string, string, string]; book?: string };
 const GENERAL: Topic = {
   topic: 'a day on the water in San Pedro',
   facts: [
-    'Every charter is private: one boat, one captain, one group a day. You never share it with strangers.',
+    'Every charter is private: only your group on board. You never share it with strangers.',
     'Captain René is Belizean Maya, born in Punta Gorda, and has been on these reefs all his life.',
     'Our boat registration and insurer are published on the Safety page. Few operators in San Pedro show theirs.',
   ],

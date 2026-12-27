@@ -1,17 +1,22 @@
 import { ldCall } from '@/lib/liadesk';
 
 /**
- * Which days the boat is already taken.
+ * Which days already have a trip, and whether that closes the day.
  *
- * One boat, one captain, one group a day: any trip in Rene's Desk that is not
- * cancelled blocks the whole date. The list is public (the booking calendar
- * greys these days out), so it carries dates and nothing else - never a name,
- * a tour or a group size.
+ * Eddy, 27 Dec 2026: more boats can always be arranged, so a day with a trip on
+ * it stays open. The booking goes through and the Desk lead says another boat is
+ * needed. Set EXTRA_BOATS to false to go back to one group a day.
+ *
+ * When days do close, the list is public (the booking calendar greys them out),
+ * so it carries dates and nothing else - never a name, a tour or a group size.
  *
  * If the Desk cannot be reached the answer is `null`, not an empty list: the
  * calendar then says "we'll confirm your date" instead of pretending every
  * day is free, and checkout does not block a booking it cannot check.
  */
+
+/** true = a second group on the same day gets another boat instead of a closed date. */
+export const EXTRA_BOATS = true;
 
 /** Belize is UTC-6 all year, no daylight saving. */
 export function belizeToday(): string {
